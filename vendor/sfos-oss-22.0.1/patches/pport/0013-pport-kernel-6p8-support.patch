@@ -1,0 +1,50 @@
+diff --git a/pport_dev.c b/pport_dev.c
+index d851f13..eafc88a 100644
+--- a/pport_dev.c
++++ b/pport_dev.c
+@@ -971,7 +971,11 @@ void pport_xfrm_deregister(struct net_device *netdev)
+ EXPORT_SYMBOL(pport_xfrm_deregister);
+ 
+ 
++#if LINUX_VERSION_CODE >= KERNEL_VERSION(6, 3, 0)
++static int pport_xfrm_add_state(struct xfrm_state *x, struct netlink_ext_ack *extack)
++#else
+ static int pport_xfrm_add_state(struct xfrm_state *x)
++#endif
+ {
+ 	struct pport_dev_priv *pport;
+ 	struct net_device *netdev;
+@@ -991,7 +995,11 @@ static int pport_xfrm_add_state(struct xfrm_state *x)
+ 	if (pport->xfrm_ops->xdo_dev_state_add == NULL)
+ 		return 0; // -ENODEV;
+ 
++#if LINUX_VERSION_CODE >= KERNEL_VERSION(6, 3, 0)
++	return pport->xfrm_ops->xdo_dev_state_add(x, extack);
++#else
+ 	return pport->xfrm_ops->xdo_dev_state_add(x);
++#endif
+ }
+ 
+ static void pport_xfrm_del_state(struct xfrm_state *x)
+@@ -1560,13 +1568,21 @@ static void _pport_dev_get_stats64(struct net_device *dev,
+ 
+ 		p = per_cpu_ptr(pport_dev_priv(dev)->pport_pcpu_stats, i);
+ 		do {
++#if LINUX_VERSION_CODE >= KERNEL_VERSION(6, 3, 0)
++			start = u64_stats_fetch_begin(&p->syncp);
++#else
+ 			start = u64_stats_fetch_begin_irq(&p->syncp);
++#endif
+ 			rxpackets	= p->rx_packets;
+ 			rxbytes		= p->rx_bytes;
+ 			txpackets	= p->tx_packets;
+ 			txbytes		= p->tx_bytes;
++#if LINUX_VERSION_CODE >= KERNEL_VERSION(6, 3, 0)
++		} while (u64_stats_fetch_retry(&p->syncp, start));
++#else
+ 		} while (u64_stats_fetch_retry_irq(&p->syncp, start));
+ 
++#endif
+ 		stats->rx_packets	+= rxpackets;
+ 		stats->rx_bytes		+= rxbytes;
+ 		stats->tx_packets	+= txpackets;

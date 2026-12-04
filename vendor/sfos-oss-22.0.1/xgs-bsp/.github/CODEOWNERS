@@ -1,0 +1,6 @@
+# Lines starting with '#' are comments.
+# Each line is a file pattern followed by one or more owners.
+
+# You can also use email addresses if you prefer.
+
+* @leowood-sophos @gregweeks-sophos @seanwang-sophos @pragneshsampat-sophos @jvallabh-sophos

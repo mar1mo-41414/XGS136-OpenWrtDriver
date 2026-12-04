@@ -1,0 +1,25 @@
+diff -Naurp a/pport_dev.c b/pport_dev.c
+--- a/pport_dev.c	2025-08-04 17:11:49.171508981 -0400
++++ b/pport_dev.c	2025-08-04 17:14:58.857323064 -0400
+@@ -1448,14 +1448,20 @@ static int pport_ethtool_get_module_eepr
+ {
+ 	const struct pport_dev_priv *pport = pport_dev_priv(dev);
+ 	int err;
++	u8 data2[256];
+ 
+ 	if (!pport->sff_type)
+ 		return -EOPNOTSUPP;
+ 
+ 	err = pport_hw_get_module_eeprom(pport, pport->pport_id,
+-					 data + ee->offset, ee->len);
++					 data2, 256);
+ 	if (err)
+ 		return -EOPNOTSUPP;
++	/* lie to ethtool about diags being available on page 3 for QSFPs */
++	if (pport->sff_type == ETH_MODULE_SFF_8436 ||
++	    pport->sff_type == ETH_MODULE_SFF_8636)
++	  data2[2] |= BIT(2);
++	memcpy(data, data2 + ee->offset, ee->len);
+ 
+ 	return 0;
+ }

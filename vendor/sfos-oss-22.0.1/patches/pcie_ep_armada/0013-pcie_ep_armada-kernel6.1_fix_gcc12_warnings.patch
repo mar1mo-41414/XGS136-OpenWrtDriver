@@ -1,0 +1,44 @@
+diff --git a/src/giu_nic.c b/src/giu_nic.c
+index 902abb7..a5faa6f 100644
+--- a/src/giu_nic.c
++++ b/src/giu_nic.c
+@@ -946,7 +946,11 @@ static int agnic_net_set_address(struct net_device *dev, void *p)
+ 	if (ret)
+ 		goto error;
+ 
++#if LINUX_VERSION_CODE >= KERNEL_VERSION(5, 17, 0)
++	dev_addr_set(dev, addr->sa_data);
++#else
+ 	memcpy(dev->dev_addr, addr->sa_data, dev->addr_len);
++#endif
+ 	return 0;
+ error:
+ 	netdev_err(dev, "fail to change MAC address\n");
+@@ -4048,7 +4052,11 @@ static int agnic_netdev_init(struct device *dev, struct agnic_config_mem *nic_cf
+ 	}
+ 
+ 	/* Get the MAC address out of the NIC configuration space. */
++#if LINUX_VERSION_CODE >= KERNEL_VERSION(5, 17, 0)
++	dev_addr_set(netdev, nic_cfg->mac_addr);
++#else
+ 	memcpy(netdev->dev_addr, nic_cfg->mac_addr, netdev->addr_len);
++#endif
+ 
+ 	/* Initialize adapter fields */
+ 	adapter->pkt_offset = AGNIC_DEFAULT_SKB_PAD;
+diff --git a/src/pcinet.c b/src/pcinet.c
+index 1cb125e..b87eccc 100644
+--- a/src/pcinet.c
++++ b/src/pcinet.c
+@@ -531,7 +531,11 @@ static int pcinet_set_mac_address(struct net_device *netdev, void *p)
+ 	if (!is_valid_ether_addr(sa->sa_data))
+ 		return -EADDRNOTAVAIL;
+ 
++#if LINUX_VERSION_CODE >= KERNEL_VERSION(5, 17, 0)
++	eth_hw_addr_set(netdev, sa->sa_data);
++#else
+ 	ether_addr_copy(netdev->dev_addr, sa->sa_data);
++#endif
+ 	return 0;
+ }
+ 

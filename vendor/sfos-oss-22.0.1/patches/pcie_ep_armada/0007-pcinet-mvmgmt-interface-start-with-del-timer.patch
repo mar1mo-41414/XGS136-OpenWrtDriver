@@ -1,0 +1,46 @@
+From 921653d82565f9964936ebf008b17039b72061eb Mon Sep 17 00:00:00 2001
+From: Yan Markman <ymarkman@marvell.com>
+Date: Mon, 6 Jun 2022 05:03:21 -0700
+Subject: [PATCH 05/10] pcinet: mvmgmt interface start with del-timer
+
+Armada mvmgmt0-up has a race-condition between "start-up"
+and link-up. Both are starting a polling-timer and either
+one of them could start the timer whilst it is already pending.
+This leads to the "kernel BUG at kernel/time/timer.c".
+
+SOLUTION:
+del_timer() before add_timer() in the start and link-up
+procedures.
+
+Signed-off-by: Yan Markman <ymarkman@marvell.com>
+Change-Id: I06ec8be1993a9771dcf7d608040443b996ca0267
+Reviewed-on: https://sj1git1.cavium.com/c/IP/SW/pcie_ep/pcie_ep_armada/+/78753
+Tested-by: sa_ip-sw-jenkins <sa_ip-sw-jenkins@marvell.com>
+Reviewed-by: Stefan Chulski <stefanc@marvell.com>
+---
+ src/pcinet.c | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/src/pcinet.c b/src/pcinet.c
+index d109096..e85ce9c 100644
+--- a/src/pcinet.c
++++ b/src/pcinet.c
+@@ -689,6 +689,7 @@ static void pcinet_worker_link_up(struct pci_net_prv *priv)
+ 
+ 	if (priv->polling) {
+ 		priv->rx_poll_timer.expires = jiffies + (HZ / 100);
++		del_timer(&priv->rx_poll_timer);
+ 		add_timer(&priv->rx_poll_timer);
+ 	} else {
+ 		if (!priv->host)
+@@ -824,6 +825,7 @@ static int pcinet_open(struct net_device *netdev)
+ 	pcinet_cfg->link_status = PCINET_NETIF_OPEN;
+ 	pcinet_cfg->link_change = true;
+ 
++	del_timer(&priv->rx_poll_timer);
+ 	schedule_delayed_work(&priv->pcinet_link, HZ / 2);
+ 
+ 	pcinet_dev_info("%s: started\n", netdev->name);
+-- 
+2.25.1
+

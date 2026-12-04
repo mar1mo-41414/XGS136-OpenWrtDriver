@@ -1,0 +1,12 @@
+--- a/pport_dev.c	2024-02-22 07:20:34.821202907 -0500
++++ b/pport_dev.c	2024-02-22 07:20:24.281203027 -0500
+@@ -1285,7 +1285,9 @@
+ 
+ 	pport_set_link_modes(&adv, *cmd->link_modes.advertising);
+ 
++	/* if the port also supports 2.5G then it's an NBaseT port */
+ 	if ((speed == 10000 || speed == 40000) &&
++	    !(ethtool_link_ksettings_test_link_mode(&(pport->ksettings), supported, 2500baseT_Full)) &&
+ 	    cmd->base.autoneg == AUTONEG_ENABLE) {
+ 		hw_autoneg = 0;
+ 		hw_duplex = DUPLEX_FULL;

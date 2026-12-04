@@ -1,0 +1,47 @@
+#!/bin/sh
+
+start() {
+        printf "Starting XGS Startup Scripts: "
+        xgs-mount-persistent.sh
+	xgs-platform-init -p
+	if [ "x$?" = "x0" ]; then
+		/sbin/xgs_startup.sh &
+	else
+		echo "Error! xgs-platform-init failed RC=$?"
+		echo "Reinitializing as base system for phymod programming"
+		echo "test=test" > /tmp/test.txt
+		xgs-platform-init -m /tmp/test.txt
+		xgs-platform | grep "npu0.assembly" > /tmp/test2.txt
+		xgs-platform | grep "npu0.eth.mac" >> /tmp/test2.txt
+		xgs-platform | grep "npu0.slot" | grep "present" >> /tmp/test2.txt
+		rm /tmp/sophos_platform.bin
+		xgs-platform-init -m /tmp/test2.txt
+		xgs-platform-init -m ${platfile}
+		/sbin/xgs_startup.sh &
+	fi
+}
+stop() {
+	printf "Stopping XGS Startup Scripts: "
+	#umsd_init 0 2 0
+}
+restart() {
+	stop
+	start
+}
+
+case "$1" in
+  start)
+  	start
+	;;
+  stop)
+  	stop
+	;;
+  restart|reload)
+  	restart
+	;;
+  *)
+	echo "Usage: $0 {start|stop|restart}"
+	exit 1
+esac
+
+exit $?

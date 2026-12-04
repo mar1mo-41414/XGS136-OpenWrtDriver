@@ -1,0 +1,56 @@
+diff -urN a/src/giu_nic.c b/src/giu_nic.c
+--- a/src/giu_nic.c	2024-07-29 14:09:02
++++ b/src/giu_nic.c	2024-07-29 14:16:15
+@@ -1330,12 +1330,25 @@
+ 	return 0;
+ }
+
+-static void agnic_rx_refill_pending(struct agnic_adapter *adapter, struct agnic_ring *ring, int num)
++static inline bool agnic_rx_must_refill(struct agnic_adapter *adapter, struct agnic_ring *ring)
+ {
+ 	struct agnic_ring *bp_ring = &adapter->bp_ring[ring->q_idx];
+
+-	ring->refill_pending = 0;
++	return !!bp_ring->refill_pending;
++}
++
++/* Allocate all outstanding refills and returns whether there are still more
++ * refills pending
++ */
++static bool agnic_rx_refill_pending(struct agnic_adapter *adapter, struct agnic_ring *ring)
++{
++	struct agnic_ring *bp_ring = &adapter->bp_ring[ring->q_idx];
++	int num = bp_ring->refill_pending;
++
++	bp_ring->refill_pending = 0;
+ 	agnic_bpool_refill_rx_buffs(adapter, bp_ring, bp_ring->bp_frag_sz, num);
++
++	return agnic_rx_must_refill(adapter, ring);
+ }
+
+ #ifdef AGNIC_LOOPBACK
+@@ -1756,7 +1769,7 @@
+ 	/* Refill buffer pool */
+ 	ret = agnic_bpool_refill_rx_buffs(adapter, bp_ring, bp_ring->bp_frag_sz, rx_pkts);
+ 	if (unlikely(ret))
+-		agnic_dev_warn("Can't refill BPool\n");
++		agnic_dev_warn("Can't refill BPool (%d)\n", bp_ring->refill_pending);
+
+ 	return count;
+ }
+@@ -1807,13 +1820,8 @@
+ 		 */
+ 		rx_completed &= (processed < ring_budget);
+
+-		if (unlikely(ring->refill_pending)) {
+-			agnic_rx_refill_pending(adapter, ring, ring->refill_pending);
+-
+-			/* Check if RXQ still has pending for refill */
+-			if (ring->refill_pending)
+-				rxq_refill_needed = true;
+-		}
++		if (unlikely(agnic_rx_must_refill(adapter, ring)))
++			rxq_refill_needed = agnic_rx_refill_pending(adapter, ring);
+ 	}
+
+ 	/* We still have packets in (one or more) rx rings or bpool wasn't refilled,

@@ -1,0 +1,12 @@
+*.o
+*.ko
+*.mod
+*.mod.c
+*.cmd
+.tmp_versions/
+Module.symvers
+modules.order
+/research-clones/
+/build/
+!/package/modules/6.12.112/*.ko
+!/package/files/lib/modules/6.12.112/*.ko

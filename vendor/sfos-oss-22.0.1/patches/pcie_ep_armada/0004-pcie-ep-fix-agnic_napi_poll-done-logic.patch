@@ -1,0 +1,29 @@
+From 00a05bcfd919d8c8800bc159a56058d897197751 Mon Sep 17 00:00:00 2001
+From: Stefan Chulski <stefanc@marvell.com>
+Date: Tue, 30 Aug 2022 16:06:05 +0300
+Subject: [PATCH] pcie-ep: fix agnic_napi_poll done logic
+
+Code should keep polling if refill_needed or !rx_completed.
+
+Change-Id: Ibee205f84ab642b0f5703192b383c2925ae39010
+Signed-off-by: Stefan Chulski <stefanc@marvell.com>
+---
+ src/giu_nic.c | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/src/giu_nic.c b/src/giu_nic.c
+index 92dbfd9..b9b0d80 100644
+--- a/src/giu_nic.c
++++ b/src/giu_nic.c
+@@ -1812,7 +1812,7 @@ static int agnic_napi_poll(struct napi_struct *napi, int budget)
+ 	 * don't stop napi scheduling.
+ 	 */
+ #ifndef AGNIC_LOOPBACK
+-	if (!rx_completed && rxq_refill_needed)
++	if (!rx_completed || rxq_refill_needed)
+ #endif
+ 		return budget;
+ 
+-- 
+1.9.1
+

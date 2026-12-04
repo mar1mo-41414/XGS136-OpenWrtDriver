@@ -1,0 +1,212 @@
+diff -Naurp a/src/facility_host.c b/src/facility_host.c
+--- a/src/facility_host.c	2024-04-24 13:36:50.603995003 +0000
++++ b/src/facility_host.c	2024-04-24 14:01:34.187923792 +0000
+@@ -130,23 +130,24 @@ static ssize_t facility_conf_show(struct
+ 	struct dbell_msg	*dbell_msg;
+ 	struct t2h_data		*dbell_data;
+ 	int			fcl, dbell, off = 0;
++	int buf_size = PAGE_SIZE - 1;
+ 
+ 	barmap = (struct npu_bar_map *)fclts_conf->barmap_addr;
+ 
+-	off += sprintf(buf + off, "Compile time configuration\n");
+-	off += sprintf(buf + off, "~~~~~~~~~~~~~~~~~~~~~~~~~~\n");
++	off += snprintf(buf + off, buf_size - off, "Compile time configuration\n");
++	off += snprintf(buf + off, buf_size - off, "~~~~~~~~~~~~~~~~~~~~~~~~~~\n");
+ 
+-	off += sprintf(buf + off, "Barmap Version: major=%d minor=%d\n",
++	off += snprintf(buf + off, buf_size - off, "Barmap Version: major=%d minor=%d\n",
+ 			barmap->version >> 16, barmap->version & 0xffff);
+ 
+-	off += sprintf(buf + off, "barmap (count %ld)\n",
++	off += snprintf(buf + off, buf_size - off, "barmap (count %ld)\n",
+ 			ARRAY_SIZE(barmap->facility_map));
+ 
+ 	for (fcl = 0; fcl < ARRAY_SIZE(barmap->facility_map); fcl++) {
+ 		struct facility_bar_map	*fclt_map;
+ 
+ 		fclt_map = &barmap->facility_map[fcl];
+-		off += sprintf(buf + off,
++		off += snprintf(buf + off, buf_size - off,
+ 			"%d) type %d BAR%d map [offset=%6x, size=%6x]\n",
+ 			fcl,
+ 			fclt_map->type,
+@@ -155,11 +156,11 @@ static ssize_t facility_conf_show(struct
+ 			fclt_map->size);
+ 	}
+ 
+-	off += sprintf(buf + off, "facilities (count %ld)\n",
++	off += snprintf(buf + off, buf_size - off, "facilities (count %ld)\n",
+ 			ARRAY_SIZE(facilities));
+ 
+ 	for (fcl = 0; fcl < ARRAY_SIZE(facilities); fcl++) {
+-		off += sprintf(buf + off,
++		off += snprintf(buf + off, buf_size - off,
+ 			"%d) %-15s : type %d dbell [h2t=%d t2h=%d] "
+ 			"dma eng %d flags=0x%llx\n", fcl,
+ 			(strlen(facilities[fcl].name) == 0) ?
+@@ -171,34 +172,34 @@ static ssize_t facility_conf_show(struct
+ 			facilities[fcl].flags);
+ 	}
+ 
+-	off += sprintf(buf + off, "\nRun time configuration\n");
+-	off += sprintf(buf + off, "~~~~~~~~~~~~~~~~~~~~~~\n");
++	off += snprintf(buf + off, buf_size - off, "\nRun time configuration\n");
++	off += snprintf(buf + off, buf_size - off, "~~~~~~~~~~~~~~~~~~~~~~\n");
+ 
+ 	ctrl_map = fclts_conf->ctrl_map;
+ 
+-	off += sprintf(buf + off,
++	off += snprintf(buf + off, buf_size - off,
+ 			"bar0 [virt %pK phys %#llx size 0x%lx]\n",
+ 			fclts_conf->shmem_bar[SHM_BAR0].vaddr,
+ 			fclts_conf->shmem_bar[SHM_BAR0].paddr,
+ 			fclts_conf->shmem_bar[SHM_BAR0].size);
+ 
+-	off += sprintf(buf + off,
++	off += snprintf(buf + off, buf_size - off,
+ 			"bar2 [virt %pK phys %#llx size 0x%lx]\n",
+ 			fclts_conf->shmem_bar[SHM_BAR2].vaddr,
+ 			fclts_conf->shmem_bar[SHM_BAR2].paddr,
+ 			fclts_conf->shmem_bar[SHM_BAR2].size);
+ 
+-	off += sprintf(buf + off,
++	off += snprintf(buf + off, buf_size - off,
+ 			"bar4 target reg [virt %pK phys %#llx size 0x%lx]\n",
+ 			fclts_conf->trg_reg_bar.vaddr,
+ 			fclts_conf->trg_reg_bar.paddr,
+ 			fclts_conf->trg_reg_bar.size);
+ 
+-	off += sprintf(buf + off,
++	off += snprintf(buf + off, buf_size - off,
+ 			"barmap virt %pK\n",
+ 			fclts_conf->barmap_addr);
+ 
+-	off += sprintf(buf + off,
++	off += snprintf(buf + off, buf_size - off,
+ 			"facilities count %d handshake 0x%x conf_done %s\n",
+ 			fclts_conf->fclts_nr,
+ 			ctrl_map->handshake,
+@@ -208,25 +209,25 @@ static ssize_t facility_conf_show(struct
+ 	for (fcl = 0; fcl < fclts_conf->fclts_nr; fcl++) {
+ 		fclt = &fclts_conf->fclts[fcl];
+ 
+-		off += sprintf(buf + off,
++		off += snprintf(buf + off, buf_size - off,
+ 				"%d) %-15s\n================\n",
+ 				fcl, fclt->name);
+ 
+-		off += sprintf(buf + off,
++		off += snprintf(buf + off, buf_size - off,
+ 			"   memmap virt: %pK phys: %llx size 0x%lx\n",
+ 			fclt->memmap.vaddr,
+ 			fclt->memmap.paddr,
+ 			fclt->memmap.size);
+ 
+ 		if (fclt->dbells.t2h_nr) {
+-			off += sprintf(buf + off,
++			off += snprintf(buf + off, buf_size - off,
+ 				       "   t2h dbell count %d\n",
+ 				       fclt->dbells.t2h_nr);
+ 
+ 			for (dbell = 0; dbell < fclt->dbells.t2h_nr; dbell++) {
+ 				dbell_data = &fclt->dbells.t2h_data[dbell];
+ 
+-				off += sprintf(buf + off,
++				off += snprintf(buf + off, buf_size - off,
+ 						"\t%d) %s irq# %d\n",
+ 						dbell,
+ 						dbell_data->name,
+@@ -235,14 +236,14 @@ static ssize_t facility_conf_show(struct
+ 		}
+ 
+ 		if (fclt->dbells.h2t_nr) {
+-			off += sprintf(buf + off,
++			off += snprintf(buf + off, buf_size - off,
+ 					"   h2t dbell count %d\n",
+ 					fclt->dbells.h2t_nr);
+ 
+ 			for (dbell = 0; dbell < fclt->dbells.h2t_nr; dbell++) {
+ 				dbell_msg = &fclt->dbells.h2t_msg[dbell];
+ 
+-				off += sprintf(buf + off,
++				off += snprintf(buf + off, buf_size - off,
+ 						"\t%d) msi addr %llx data %x\n",
+ 						dbell,
+ 						dbell_msg->address,
+@@ -251,20 +252,20 @@ static ssize_t facility_conf_show(struct
+ 		}
+ 	}
+ 
+-	off += sprintf(buf + off,
++	off += snprintf(buf + off, buf_size - off,
+ 			"\nbarmap h2t dbells\n=================\n");
+ 
+ 	for (dbell = 0; dbell < ctrl_map->h2t_dbell_cnt; dbell++) {
+ 		dbell_msg = &ctrl_map->h2t_dbell_msg[dbell];
+ 
+-		off += sprintf(buf + off,
++		off += snprintf(buf + off, buf_size - off,
+ 				"  %d) addr %llx data %x\n",
+ 				dbell,
+ 				dbell_msg->address,
+ 				dbell_msg->data);
+ 	}
+ 
+-	off += sprintf(buf + off, "\nh2t dbell worker remain run # %d\n",
++	off += snprintf(buf + off, buf_size - off, "\nh2t dbell worker remain run # %d\n",
+ 			fclts_conf->h2t_dbell_w_nr);
+ 
+ 	return off;
+@@ -439,7 +440,7 @@ static int facility_t2h_dbell_init(struc
+ 		fclt_dbell = &fclts_cnf->fclts[fcl].dbells;
+ 
+ 		for (dbell = 0; dbell < fclt_dbell->t2h_nr; dbell++) {
+-			sprintf(fclt_dbell->t2h_data[dbell].name,
++			snprintf(fclt_dbell->t2h_data[dbell].name, DBELL_FULL_NAME_LEN,
+ 				"%.*s-db%d", DBELL_NAME_LEN,
+ 				fclts_cnf->fclts[fcl].name, dbell);
+ 
+diff -Naurp a/src/giu_nic_ethtool.c b/src/giu_nic_ethtool.c
+--- a/src/giu_nic_ethtool.c	2024-04-24 13:36:50.607995002 +0000
++++ b/src/giu_nic_ethtool.c	2024-04-24 14:01:34.187923792 +0000
+@@ -130,19 +130,19 @@ static int agnic_init_q_gstring(struct n
+ 	}
+ 
+ 	for (q_idx = 0 ; q_idx < adapter->num_rx_queues; q_idx++) {
+-		sprintf(agnic_gstring_q_stats[line++], "%s_rxq%d_pkts", netdev->name, q_idx);
+-		sprintf(agnic_gstring_q_stats[line++], "%s_rxq%d_bytes", netdev->name, q_idx);
+-		sprintf(agnic_gstring_q_stats[line++], "%s_rxq%d_errors", netdev->name, q_idx);
++		snprintf(agnic_gstring_q_stats[line++], ETH_GSTRING_LEN, "%s_rxq%d_pkts", netdev->name, q_idx);
++		snprintf(agnic_gstring_q_stats[line++], ETH_GSTRING_LEN, "%s_rxq%d_bytes", netdev->name, q_idx);
++		snprintf(agnic_gstring_q_stats[line++], ETH_GSTRING_LEN, "%s_rxq%d_errors", netdev->name, q_idx);
+ 	}
+ 
+ 	for (q_idx = 0 ; q_idx < adapter->num_tx_queues; q_idx++) {
+-		sprintf(agnic_gstring_q_stats[line++], "%s_txq%d_pkts", netdev->name, q_idx);
+-		sprintf(agnic_gstring_q_stats[line++], "%s_txq%d_bytes", netdev->name, q_idx);
+-		sprintf(agnic_gstring_q_stats[line++], "%s_txq%d_dropped_pkts",
++		snprintf(agnic_gstring_q_stats[line++], ETH_GSTRING_LEN, "%s_txq%d_pkts", netdev->name, q_idx);
++		snprintf(agnic_gstring_q_stats[line++], ETH_GSTRING_LEN, "%s_txq%d_bytes", netdev->name, q_idx);
++		snprintf(agnic_gstring_q_stats[line++], ETH_GSTRING_LEN, "%s_txq%d_dropped_pkts",
+ 			netdev->name, q_idx);
+-		sprintf(agnic_gstring_q_stats[line++], "%s_txq%d_dropped_bytes",
++		snprintf(agnic_gstring_q_stats[line++], ETH_GSTRING_LEN, "%s_txq%d_dropped_bytes",
+ 			netdev->name, q_idx);
+-		sprintf(agnic_gstring_q_stats[line++], "%s_txq%d_errors",
++		snprintf(agnic_gstring_q_stats[line++], ETH_GSTRING_LEN, "%s_txq%d_errors",
+ 			netdev->name, q_idx);
+ 	}
+ 
+diff -Naurp a/src/pcinet.c b/src/pcinet.c
+--- a/src/pcinet.c	2024-04-24 13:36:50.607995002 +0000
++++ b/src/pcinet.c	2024-04-24 14:01:34.187923792 +0000
+@@ -1143,7 +1143,7 @@ int pcinet_init(struct device *dev, stru
+ 	netdev->mtu = PCINET_NET_MTU_SIZE;
+ 	netdev->netdev_ops = &pcinet_dev_ops;
+ 	netdev->flags &= ~IFF_MULTICAST;
+-	sprintf(name, "mvmgmt%d", netdev->ifindex);
++	snprintf(name, sizeof(name), "mvmgmt%d", netdev->ifindex);
+ 	strscpy(netdev->name, name, sizeof(netdev->name));
+ 
+ 	/* Initialize the private device structure */

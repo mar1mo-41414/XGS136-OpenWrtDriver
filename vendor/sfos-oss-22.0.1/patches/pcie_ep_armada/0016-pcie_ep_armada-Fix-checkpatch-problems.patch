@@ -1,0 +1,82 @@
+diff -Naurp a/src/armada_pci.c b/src/armada_pci.c
+--- a/src/armada_pci.c	2024-04-10 21:42:29.940046816 +0000
++++ b/src/armada_pci.c	2024-04-10 21:40:18.424045962 +0000
+@@ -15,7 +15,7 @@
+ #include "mv_facility.h"
+ 
+ #if (LINUX_VERSION_CODE < KERNEL_VERSION(4, 12, 0))
+-#define PCI_DEV_FLAGS_NO_FLR_RESET	BIT(10);
++#define PCI_DEV_FLAGS_NO_FLR_RESET	BIT(10)
+ #endif
+ 
+ /* TODO: Adapt according to future assignment for AGNIC devices. */
+diff -Naurp a/src/giu_nic.c b/src/giu_nic.c
+--- a/src/giu_nic.c	2024-04-10 21:42:29.940046816 +0000
++++ b/src/giu_nic.c	2024-04-10 21:40:18.424045962 +0000
+@@ -61,14 +61,14 @@
+ #define INIT_TIMER(timer, func, _data)			\
+ 	do {						\
+ 		timer_setup(&timer, func, 0);		\
+-	} while (0);
++	} while (0)
+ #else
+ #define INIT_TIMER(timer, func, _data)			\
+ 	do {						\
+ 		timer.function = func;			\
+ 		timer.data = (unsigned long)_data;	\
+ 		init_timer(&timer);			\
+-	} while (0);
++	} while (0)
+ #endif
+ 
+ static int debug = -1;
+@@ -2323,7 +2323,7 @@ static int agnic_keep_alive_wd_start(str
+ 
+ 	/* Configure timer */
+ 	INIT_TIMER(adapter->keep_alive_wd,
+-		   agnic_keep_alive_wd_timeout_handler, 0)
++		   agnic_keep_alive_wd_timeout_handler, 0);
+ 
+ 	/* Set refresh rate to 10 seconds */
+ 	adapter->keep_alive_timeout = msecs_to_jiffies(AGNIC_KEEP_ALIVE_TIMEOUT * 1000);
+diff -Naurp a/src/giu_nic.h b/src/giu_nic.h
+--- a/src/giu_nic.h	2024-04-10 21:42:29.940046816 +0000
++++ b/src/giu_nic.h	2024-04-10 21:40:18.424045962 +0000
+@@ -208,7 +208,7 @@ enum agnic_ring_type {
+ ** This is checked by the init functions.
+ */
+ #define AGNIC_RING_PTR_INC(idx, num, ring_sz)		\
+-	(idx) = (((idx) + (num)) & ((ring_sz) - 1))
++	((idx) = (((idx) + (num)) & ((ring_sz) - 1)))
+ 
+ #define AGNIC_RING_IS_FULL(prod, cons, ring_sz)		\
+ 	((((prod) + 1) & ((ring_sz) - 1)) == (cons))
+diff -Naurp a/src/pcinet.c b/src/pcinet.c
+--- a/src/pcinet.c	2024-04-10 21:42:29.940046816 +0000
++++ b/src/pcinet.c	2024-04-10 21:40:18.424045962 +0000
+@@ -361,14 +361,14 @@ static inline struct sk_buff *packet_2_s
+ #define INIT_TIMER(timer, func, _data)			\
+ 	do {						\
+ 		timer_setup(&timer, func, 0);		\
+-	} while (0);
++	} while (0)
+ #else
+ #define INIT_TIMER(timer, func, _data)			\
+ 	do {			   			\
+ 		timer.function = func;			\
+ 		timer.data = (unsigned long)_data;	\
+  		init_timer(&timer);			\
+- 	} while (0);
++ 	} while (0)
+ #endif
+ 
+ #ifdef PCINET_DEBUG
+@@ -818,7 +818,7 @@ static int pcinet_open(struct net_device
+ 						netdev->name, ret);
+ 		}
+ 	} else {
+-		INIT_TIMER(priv->rx_poll_timer, pcinet_rx, netdev)
++		INIT_TIMER(priv->rx_poll_timer, pcinet_rx, netdev);
+ 	}
+ 
+ 	if (!priv->init_done) {

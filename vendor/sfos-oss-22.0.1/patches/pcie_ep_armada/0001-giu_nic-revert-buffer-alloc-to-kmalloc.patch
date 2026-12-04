@@ -1,0 +1,39 @@
+diff -urN a/src/giu_nic.c b/src/giu_nic.c
+--- a/src/giu_nic.c	2021-02-24 15:41:41.719379893 +0000
++++ b/src/giu_nic.c	2021-02-24 15:43:35.545805676 +0000
+@@ -1656,7 +1656,7 @@
+ 		data = cookie->buff_virt_addr;
+ 		prefetch(data + adapter->pkt_offset + desc->pkt_offset);
+ 
+-		skb = build_skb(data, bp_ring->bp_frag_sz);
++		skb = build_skb(data, 0);
+ 		if (unlikely(!skb)) {
+ 			agnic_dev_warn("Failed to alloc rx skb (%p@%d)!\n", skb, cons_idx);
+ desc_error:
+@@ -2482,7 +2482,7 @@
+ 	u64 addr;
+ 
+ 	/* Alloc buffer's memory. */
+-	buf = netdev_alloc_frag(buf_sz);
++	buf = kmalloc(buf_sz, GFP_ATOMIC);
+ 	if (buf == NULL) {
+ 		agnic_dev_err("Failed to allocate B-Pool buffer (%d Bytes).\n", buf_sz);
+ 		return -ENOMEM;
+@@ -2491,7 +2491,7 @@
+ 	addr = dma_map_single(adapter->dev, buf, buf_sz, DMA_FROM_DEVICE);
+ 	if (unlikely(dma_mapping_error(adapter->dev, addr))) {
+ 		agnic_dev_err("Failed to map B-Pool buffer (0x%p / %d).\n", buf, buf_sz);
+-		skb_free_frag(buf);
++		kfree(buf);
+ 		return -ENOMEM;
+ 	}
+ 
+@@ -2522,7 +2522,7 @@
+ 		return;
+ 
+ 	dma_unmap_single(adapter->dev, desc->buff_addr_phys, buf_sz, DMA_FROM_DEVICE);
+-	skb_free_frag(bp_cookie->buff_virt_addr);
++	kfree(bp_cookie->buff_virt_addr);
+ }
+ 
+ /*

@@ -1,0 +1,46 @@
+diff --git a/src/giu_nic.c b/src/giu_nic.c
+index cc92772..72d4c80 100644
+--- a/src/giu_nic.c
++++ b/src/giu_nic.c
+@@ -243,8 +243,9 @@ static int agnic_tx_done_handle_ring(struct agnic_ring *ring, int limit)
+ 		limit--;
+ 	}
+ 
+-	if (!limit)
++	if (!limit) {
+ 		agnic_debug(ring->adapter, "Reached tx-done reclaim limit.\n");
++	}
+ 
+ 	ring->tx_next_to_reclaim = clean_idx;
+ 
+diff --git a/src/giu_nic_mgmt.c b/src/giu_nic_mgmt.c
+index bb82d8b..5c3282d 100644
+--- a/src/giu_nic_mgmt.c
++++ b/src/giu_nic_mgmt.c
+@@ -514,9 +514,10 @@ int agnic_mgmt_notif_handle(struct agnic_adapter *adapter)
+ 		 * pointer without handing the descriptors or copying the data.
+ 		 */
+ 		/* TODO: Assumption is that every response requires buffer (for notifications we have static buffer) */
+-		if (msg_buf_left == 0)
++		if (msg_buf_left == 0) {
+ 			agnic_debug(adapter, "Skipping remaining descriptors as no space left (cmd_code %d  cmd_idx %d)\n",
+ 					desc->cmd_code, desc->cmd_idx);
++		}
+ 
+ 		buf_pos = CMD_FLAGS_BUF_POS_GET(desc->flags);
+ 
+diff --git a/src/pcinet.c b/src/pcinet.c
+index 8a86a4a..2318970 100644
+--- a/src/pcinet.c
++++ b/src/pcinet.c
+@@ -273,8 +273,9 @@ static int pcinet_start_xmit(struct sk_buff *skb, struct net_device *netdev)
+ 	if (priv->rx_notify) {
+ 		pcinet_dbg("%s: ->mv_send_dbell\n", netdev->name);
+ 		mv_send_dbell(pcinet->fclt_nhdl, 0);
+-	} else
++	} else {
+ 		pcinet_dbg_once("%s: skip ->mv_send_dbell\n", netdev->name);
++	}
+ 
+ 	dev_kfree_skb_any(skb);
+ 

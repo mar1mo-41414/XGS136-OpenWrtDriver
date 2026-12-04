@@ -1,0 +1,25 @@
+name: ON_PR_MERGE
+
+on:
+
+  pull_request:
+    types:
+      - closed
+    branches: [ staging/* ]
+
+jobs:
+
+  #This workflow currenly contains a single job
+  call-workflow-on-merge:
+    #Reusable version
+    uses: sophos-internal/sfos-reusable-workflows/.github/workflows/merge-reusable.yml@v1.6.0
+    with:
+       service_name: xgs-bsp
+       container_image: sfos-dev-docker/sfos-ubuntu:24-04-1.0.12
+       devops_tools_in_container: 'false'
+       artifact_src_url: sfos-github-artifact
+       semver_source: ./semver/semver.txt
+       artifact_file_extn: tar.gz
+
+    #Below secrets section will go as it is, do no modify this section
+    secrets: inherit

@@ -1,0 +1,28 @@
+name: Backstage Initial Commit CI
+
+on:
+  push:
+    branches: [ "master" ]
+    paths:
+    - 'tools/backstage_commit_ver.md'
+
+jobs:
+  build:
+
+    runs-on: ubuntu-latest
+
+    steps:
+    - uses: actions/checkout@v3
+
+    - name: Create tag
+      #if: github.event.head_commit.message == 'Initial commit'
+      if: github.event.commits[0].author.name == 'palomabot'
+      uses: actions/github-script@v5
+      with:
+        script: |
+          github.rest.git.createRef({
+            owner: context.repo.owner,
+            repo: context.repo.repo,
+            ref: 'refs/tags/v0.2.0',
+            sha: context.sha
+          })

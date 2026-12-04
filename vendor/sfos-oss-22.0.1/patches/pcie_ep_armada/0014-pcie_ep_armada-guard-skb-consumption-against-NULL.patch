@@ -1,0 +1,14 @@
+diff --git a/src/giu_nic.c b/src/giu_nic.c
+index 9166e4a..5b8b66b 100644
+--- a/src/giu_nic.c
++++ b/src/giu_nic.c
+@@ -218,7 +218,8 @@ static int agnic_tx_done_handle_ring(struct agnic_ring *ring, int limit)
+ 				dma_unmap_len(tx_cookie, len),
+ 				DMA_TO_DEVICE);
+ 
+-		dev_consume_skb_any(tx_cookie->skb);
++		if (likely(tx_cookie->skb))
++			dev_consume_skb_any(tx_cookie->skb);
+ 		AGNIC_RING_PTR_INC(clean_idx, 1, ring->count);
+ 		limit--;
+ 	}

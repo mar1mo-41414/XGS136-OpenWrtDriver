@@ -1,0 +1,9 @@
+#!/bin/sh /etc/rc.common
+# XGS136 NPU driver boot integration (Stage 3a).
+# Launches the NPU bring-up sequence in the background so the rest of
+# the boot is not blocked on coprocessor timing.
+START=99
+
+start() {
+	/usr/lib/xgs136/boot-seq.sh >/dev/null 2>&1 &
+}

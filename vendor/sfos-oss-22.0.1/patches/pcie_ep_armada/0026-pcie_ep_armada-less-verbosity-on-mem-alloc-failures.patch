@@ -1,0 +1,53 @@
+diff -urN a/src/giu_nic.c b/src/giu_nic.c
+--- a/src/giu_nic.c	2024-08-28 14:21:42
++++ b/src/giu_nic.c	2024-09-03 16:41:41
+@@ -1709,7 +1709,9 @@
+ 			/* Refill buffer pool */
+ 			ret = agnic_bpool_refill_rx_buffs(adapter, bp_ring, bp_ring->bp_frag_sz, 1);
+ 			if (unlikely(ret))
+-				agnic_dev_warn("Can't refill BPool\n");
++				agnic_dev_warn("Can't refill BPool (build_skb), %d bytes, %d pending; will retry\n",
++					       bp_ring->bp_frag_sz,
++					       bp_ring->refill_pending);
+ 			AGNIC_RING_PTR_INC(cons_idx, 1, ring->count);
+ 			continue;
+ 		}
+@@ -1771,7 +1773,8 @@
+ 	/* Refill buffer pool */
+ 	ret = agnic_bpool_refill_rx_buffs(adapter, bp_ring, bp_ring->bp_frag_sz, rx_pkts);
+ 	if (unlikely(ret))
+-		agnic_dev_warn("Can't refill BPool (%d)\n", bp_ring->refill_pending);
++		agnic_dev_warn("Can't refill BPool, %d bytes, %d pending; will retry\n",
++			       bp_ring->bp_frag_sz, bp_ring->refill_pending);
+ 
+ 	return count;
+ }
+@@ -2530,9 +2533,9 @@
+ 	u64 addr;
+ 
+ 	/* Alloc buffer's memory. */
+-	buf = kmalloc(buf_sz, GFP_ATOMIC);
++	buf = kmalloc(buf_sz, GFP_ATOMIC | ___GFP_NOWARN);
+ 	if (buf == NULL) {
+-		agnic_dev_err("Failed to allocate B-Pool buffer (%d Bytes).\n", buf_sz);
++		agnic_dev_dbg("Failed to allocate B-Pool buffer (%d Bytes).\n", buf_sz);
+ 		return -ENOMEM;
+ 	}
+ 
+@@ -2589,8 +2592,15 @@
+ 	for (buf = 0; buf < (AGNIC_BPOOL_SIZE - 1); buf++) {
+ 		bp_cookie = &cookie_list[buf];
+ 		ret = agnic_bpool_alloc_entry(bp_ring->adapter, &desc_list[buf], bp_cookie, buf_sz);
+-		if (ret)
++		if (ret) {
++			/* This declaration is only needed because of the way
++			 * `agnic_dev_err` macro expects the adapter variable to
++			 * be declared.
++			 */
++			struct agnic_adapter *adapter = bp_ring->adapter;
++			agnic_dev_err("Failed to allocate B-Pool buffer (%d Bytes).\n", buf_sz);
+ 			break;
++		}
+ 		cookie_list[buf].bp_ring = bp_ring;
+ 	}
+ 	if (ret) {

@@ -1,0 +1,30 @@
+From 0bafd0b661fa8687dba6739c67e9c0ae87b4a064 Mon Sep 17 00:00:00 2001
+From: Stefan Chulski <stefanc@marvell.com>
+Date: Mon, 8 Aug 2022 13:38:07 +0300
+Subject: [PATCH] pcie-ep: Change pport receive error port_id from warn to
+ debug print
+
+Some packets can be dropped.
+
+Change-Id: I9bdcee4f55f7d8f589996a64691a2db155ceab71
+Signed-off-by: Stefan Chulski <stefanc@marvell.com>
+---
+ src/giu_nic.c | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/src/giu_nic.c b/src/giu_nic.c
+index 89f1c4a..92dbfd9 100644
+--- a/src/giu_nic.c
++++ b/src/giu_nic.c
+@@ -1711,7 +1711,7 @@ desc_error:
+ 				     SKB_HDR_DUMP_LEN, true);
+ 		rcu_read_lock();
+ 		if (unlikely(false == (pport_do_receive(skb)))) {
+-			agnic_dev_warn("pport receive error port_id(0x%08x)\n",
++			agnic_dev_dbg("pport receive error port_id(0x%08x)\n",
+ 					ntohs(*(__be16 *)skb->data));
+ 			/* Free the SKB and go back to refill the buffer pool */
+ 			dev_consume_skb_any(skb);
+-- 
+1.9.1
+

@@ -1,0 +1,31 @@
+From b6b91c018e79fafa37b5e03ed705584341a4598e Mon Sep 17 00:00:00 2001
+From: Stefan Chulski <stefanc@marvell.com>
+Date: Tue, 17 May 2022 15:08:10 +0300
+Subject: [PATCH 04/10] pcie-ep: set armada_dev->agnic_netdev to NULL if init
+ fail
+
+Added to allow insmod after insmod fail once.
+
+Change-Id: I1d1329c3f61b827977eb08ef0d369c1e15659241
+Signed-off-by: Stefan Chulski <stefanc@marvell.com>
+Reviewed-on: https://sj1git1.cavium.com/c/IP/SW/pcie_ep/pcie_ep_armada/+/77269
+Tested-by: sa_ip-sw-jenkins <sa_ip-sw-jenkins@marvell.com>
+---
+ src/giu_nic.c | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/src/giu_nic.c b/src/giu_nic.c
+index fd2393c..89f1c4a 100644
+--- a/src/giu_nic.c
++++ b/src/giu_nic.c
+@@ -4429,6 +4429,7 @@ static int agnic_drv_init(void)
+ 	if (ret) {
+ 		dev_err(dev, "agnic: Error: netdev init failed (%d)\n", ret);
+ 		agnic_net_free_netdev(netdev);
++		armada_dev->agnic_netdev = NULL;
+ 		return ret;
+ 	}
+ 
+-- 
+2.25.1
+

@@ -1,0 +1,44 @@
+# Build the bsp CLI tools.
+
+##-------------------------------------------------------------------------
+## Copyright 2019 Sophos
+##-------------------------------------------------------------------------
+
+CC = $(TOOL_PREFIX)gcc
+CFLAGS = -g -O2 -Wall -Werror -Wformat=2 -W \
+	-fstack-protector-strong \
+	-fPIE -pie -fpic \
+	-I../include -D_FORTIFY_SOURCE=2
+LD = $(CC)
+
+GCC_ARCH=$(shell $(CC) -dumpmachine | cut -d"-" -f1)
+BUILD_DIR=../install/$(GCC_ARCH)
+
+ifeq ($(GCC_ARCH),x86_64)
+SAMPLES = xgs-update-lock
+else
+SAMPLES = xgs_log_fwd
+endif
+
+OBJS_xgs_log_fwd = xgs_log_fwd.o
+OBJS_xgs-update-lock = xgs-update-lock.o
+
+all: samples
+
+%.o : %.c
+	$(CC) $(CFLAGS) -o $@ -c $<
+
+samples: $(SAMPLES)
+
+SAMPLE_OBJS = $(foreach S,$(SAMPLES),$(foreach O,$(OBJS_$S),$O))
+$(SAMPLES): $(SAMPLE_OBJS)
+	$(LD) $(LDFLAGS) -o $@ $(OBJS_$@)
+
+.PHONY: clean
+clean:
+	-rm -f $(SAMPLES) $(SAMPLES_OJBS)
+	-rm -f *.o
+
+install: all
+	mkdir -p $(BUILD_DIR)/bin
+	cp -a $(SAMPLES) $(BUILD_DIR)/bin

@@ -1,0 +1,12 @@
+diff --git a/pport_main.c b/pport_main.c
+index 49f2d76..1b19485 100644
+--- a/pport_main.c
++++ b/pport_main.c
+@@ -368,6 +368,7 @@ int register_pport_device(struct net_device *real_dev, u16 port_id)
+ 	__hw_addr_init(&pport->uc);
+ 
+ 	ratelimit_state_init(&pport->ratelimit, HZ, 1);
++	ratelimit_set_flags(&pport->ratelimit, RATELIMIT_MSG_ON_RELEASE);
+ 
+ 	new_dev->rtnl_link_ops = &pport_link_ops;
+ 	err = register_pport_dev(new_dev);

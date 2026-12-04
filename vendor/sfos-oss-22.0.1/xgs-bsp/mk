@@ -1,0 +1,85 @@
+#!/bin/bash
+
+rm -rf install || exit 1
+mkdir -p install/x86_64/include || exit 1
+cp include/*.h install/x86_64/include/ || exit 1
+mkdir -p install/x86_64/plt || exit 1
+cp data/AMDA0004*.txt install/x86_64/plt/ || exit 1
+cp data/RTAMDA*.txt install/x86_64/plt/ || exit 1
+cp data/AMDA0106*.txt install/x86_64/plt/ || exit 1
+cp data/AMDA0108*.txt install/x86_64/plt/ || exit 1
+cp data/AMDA0109*.txt install/x86_64/plt/ || exit 1
+cp data/AMDA0110-0003*.txt install/x86_64/plt/ || exit 1
+cp data/AMDA0207*.txt install/x86_64/plt/ || exit 1
+cp data/AMDA0214*.txt install/x86_64/plt/ || exit 1
+cp data/AMDA0220*.txt install/x86_64/plt/ || exit 1
+cp data/AMDA0221*.txt install/x86_64/plt/ || exit 1
+cp data/AMDA0222*.txt install/x86_64/plt/ || exit 1
+cp data/AMDA0223*.txt install/x86_64/plt/ || exit 1
+mkdir -p install/x86_64/keys || exit 1
+cp data/keys/mvmgt.x86 install/x86_64/keys/ || exit 1
+
+# build the X86_64 lib
+pushd lib || exit 1
+make clean || exit 1
+make || exit 1
+make install || exit 1
+make clean || exit 1
+popd || exit 1
+
+# build the x86_64 tools
+pushd tools || exit 1
+make clean || exit 1
+make || exit 1
+make install || exit 1
+make clean || exit 1
+make -f Makefile.nolib clean || exit 1
+make -f Makefile.nolib || exit 1
+make -f Makefile.nolib install || exit 1
+make -f Makefile.nolib clean || exit 1
+popd || exit 1
+
+# build the x86_64 odm tools
+pushd odm || exit 1
+make clean || exit 1
+make || exit 1
+make install || exit 1
+make clean || exit 1
+popd || exit 1
+cp odm/*.md install/x86_64/odm/ || exit 1
+
+# rename some of the x86 utilities
+pushd install/x86_64/bin || exit 1
+mv xgs-cpld xgs-cpld_x86
+mv xgs-sff-decode xgs-sff-decode_x86
+mv xgs-ftw xgs-ftw_x86
+mv xgs-breakout xgs-breakout_x86
+popd || exit 1
+
+cp scripts/x86/* install/x86_64/bin/ || exit 1
+
+if [ "$1x" = "x86_64x" ]; then
+    exit 0
+fi
+
+export TOOL_PREFIX=aarch64-marvell-linux-gnu-
+
+# build the ARM lib
+pushd lib || exit 1
+make clean || exit 1
+make || exit 1
+make install || exit 1
+make clean || exit 1
+popd || exit 1
+
+# build the ARM tools
+pushd tools || exit 1
+make clean || exit 1
+make || exit 1
+make install || exit 1
+make clean || exit 1
+make -f Makefile.nolib clean || exit 1
+make -f Makefile.nolib || exit 1
+make -f Makefile.nolib install || exit 1
+make -f Makefile.nolib clean || exit 1
+popd || exit 1

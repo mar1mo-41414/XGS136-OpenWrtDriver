@@ -1,0 +1,12 @@
+deps
+upload_to_artifact
+workdir
+install
+.idea
+*.dsc
+*.tar.gz
+*.deb
+*.build
+*.buildinfo
+*.changes
+*.o

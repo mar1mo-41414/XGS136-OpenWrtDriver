@@ -1,0 +1,23 @@
+diff -Naurp a/pport_main.c b/pport_main.c
+--- a/pport_main.c	2025-06-04 16:06:54.812458909 +0000
++++ b/pport_main.c	2025-06-04 16:06:38.235459506 +0000
+@@ -301,6 +301,19 @@ static void pport_wq_dev_link_event(stru
+ 	if (link_is_up) {
+ 		if (netif_carrier_ok(dev))
+ 			goto out;
++		if (pport->ksettings.base.port == PORT_FIBRE) {
++			err = pport_hw_link_ksettings_get(pport, pport->pport_id,
++							  &pport->ksettings.base.autoneg,
++							  &pport->ksettings.base.speed,
++							  &pport->ksettings.base.duplex);
++			if (err) {
++				netdev_err(dev, "failed to get port ksettings\n");
++				goto out;
++			}
++			if (pport->ksettings.base.speed == SPEED_UNKNOWN ||
++			    pport->ksettings.base.duplex == DUPLEX_UNKNOWN)
++				goto out;
++		}
+ 		netif_carrier_on(dev);
+ 		pport_hw_state_set(pport, pport->pport_id, 3);
+ 		if (netif_msg_link(pport))

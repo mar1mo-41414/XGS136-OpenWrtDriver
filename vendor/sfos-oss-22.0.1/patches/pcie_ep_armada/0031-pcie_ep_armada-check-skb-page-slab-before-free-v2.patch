@@ -1,0 +1,42 @@
+diff --git a/src/giu_nic.c b/src/giu_nic.c
+index 4d88817..441cbf2 100644
+--- a/src/giu_nic.c
++++ b/src/giu_nic.c
+@@ -13,6 +13,7 @@
+ #include <linux/pci.h>
+ #include <linux/version.h>
+ #include <linux/skbuff.h>
++#include <linux/mm.h>
+ #include <net/ip.h>
+ 
+ #include "giu_nic.h"
+@@ -217,6 +218,8 @@ static int agnic_tx_done_handle_ring(struct agnic_ring *ring, int limit)
+ 	struct agnic_tx_cookie *tx_cookie;
+ 	int rem = 0;
+ 	u16 clean_idx, cons_idx, prod_idx;
++	struct page *page;
++	static int orphaned_skb_count = 0;
+ 
+ 	/* If interface was stopped, enable interrupts and exit. */
+ 	if (!netif_running(ring->netdev))
+@@ -236,10 +239,17 @@ static int agnic_tx_done_handle_ring(struct agnic_ring *ring, int limit)
+ 				dma_unmap_len(tx_cookie, len),
+ 				DMA_TO_DEVICE);
+ 
+-		if (likely(tx_cookie->skb))
+-			dev_consume_skb_any(tx_cookie->skb);
++		if (likely(tx_cookie->skb)) {
++			// Verify whether the SKBs virtual address can be translated to physical memory.
++			page = virt_to_head_page(tx_cookie->skb);
++			if (likely(PageSlab(page)))
++				dev_consume_skb_any(tx_cookie->skb);
++			else
++				pr_err_ratelimited("%s: orphaned skb. tx_cookie=%p skb=%p, orphaned_skb_count=%d\n", __func__, tx_cookie, tx_cookie->skb, orphaned_skb_count++);
++		}
+ 		else
+-			pr_err_ratelimited("%s: bad tx cookie, potentially lost skb\n", __func__);
++			pr_err_ratelimited("%s: orphaned skb. tx_cookie=%p, orphaned_skb_count=%d\n", __func__, tx_cookie, orphaned_skb_count++);
++
+ 		AGNIC_RING_PTR_INC(clean_idx, 1, ring->count);
+ 		limit--;
+ 	}

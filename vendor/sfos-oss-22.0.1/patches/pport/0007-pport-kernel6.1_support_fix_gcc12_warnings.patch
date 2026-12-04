@@ -1,0 +1,108 @@
+diff --git a/if_pport.h b/if_pport.h
+index 1dc94fd..4d441bd 100644
+--- a/if_pport.h
++++ b/if_pport.h
+@@ -66,8 +66,13 @@ struct pport_hw_ops {
+ 	int (*cached_state_get)(u16 port_id, bool *state);
+ 	int (*mtu_set)(u16 port_id, u32 mtu);
+ 	int (*max_mtu_get)(u16 port_id);
++#if LINUX_VERSION_CODE >= KERNEL_VERSION(5, 17, 0)
++	int (*mac_set)(u16 port_id, const char *mac);
++	int (*mac_get)(u16 port_id, const char *mac);
++#else
+ 	int (*mac_set)(u16 port_id, char *mac);
+ 	int (*mac_get)(u16 port_id, char *mac);
++#endif
+ 	int (*max_mac_filter_get)(u16 port_id, u16 *mac, u16 *unicast,
+ 				  u16 *multicast);
+ 	int (*mc_filter_add)(u16 port_id, char *mac);
+diff --git a/pport_dev.c b/pport_dev.c
+index 9ab36cb..fbda3e7 100644
+--- a/pport_dev.c
++++ b/pport_dev.c
+@@ -551,7 +551,11 @@ bool pport_dev_inherit_address(struct net_device *dev,
+ 	if (dev->addr_assign_type != NET_ADDR_STOLEN)
+ 		return false;
+ 
++#if LINUX_VERSION_CODE >= KERNEL_VERSION(5, 17, 0)
++	eth_hw_addr_inherit(dev, real_dev);
++#else
+ 	ether_addr_copy(dev->dev_addr, real_dev->dev_addr);
++#endif
+ 	call_netdevice_notifiers(NETDEV_CHANGEADDR, dev);
+ 	return true;
+ }
+@@ -702,7 +706,11 @@ static int pport_dev_set_mac_address(struct net_device *dev, void *p)
+ 		return -EFAULT;
+ 
+ out:
++#if LINUX_VERSION_CODE >= KERNEL_VERSION(5, 17, 0)
++	eth_hw_addr_set(dev, addr->sa_data);
++#else
+ 	ether_addr_copy(dev->dev_addr, addr->sa_data);
++#endif
+ 	return 0;
+ }
+ 
+@@ -1386,6 +1394,9 @@ static int pport_dev_init(struct net_device *dev)
+ 	int err = 0;
+ 	static u16 pport_numerator = 1;
+ 	u64 mac_val;
++#if LINUX_VERSION_CODE >= KERNEL_VERSION(5, 17, 0)
++	u8 mac_val_u8[ETH_ALEN];
++#endif
+ 
+ 	netif_carrier_off(dev);
+ 
+@@ -1435,10 +1446,19 @@ static int pport_dev_init(struct net_device *dev)
+ 		return -EFAULT;
+ 	/* If no hw_addr, set predictable mac_address, use real_mac_addr as base */
+ 	if (is_zero_ether_addr(dev->dev_addr)) {
++#if LINUX_VERSION_CODE >= KERNEL_VERSION(5, 17, 0)
++		eth_hw_addr_inherit(dev, real_dev);
++#else
+ 		ether_addr_copy(dev->dev_addr, real_dev->dev_addr);
++#endif
+ 
+ 		mac_val = ether_addr_to_u64(dev->dev_addr) + pport_numerator;
++#if LINUX_VERSION_CODE >= KERNEL_VERSION(5, 17, 0)
++		u64_to_ether_addr(mac_val, mac_val_u8);
++		eth_hw_addr_set(dev, mac_val_u8);
++#else
+ 		u64_to_ether_addr(mac_val, dev->dev_addr);
++#endif
+ 		pport_numerator++;
+ 	}
+ 	if (is_zero_ether_addr(dev->broadcast))
+@@ -2418,7 +2438,11 @@ int register_pport_hw_ops(struct net_device *real_dev, u16 port_id,
+ 
+ 	/* If mac_addr was not explicitly set, update to new hw_mac_addr */
+ 	if (netdev->addr_assign_type != NET_ADDR_SET)
++#if LINUX_VERSION_CODE >= KERNEL_VERSION(5, 17, 0)
++		eth_hw_addr_set(netdev, netdev->perm_addr);
++#else
+ 		ether_addr_copy(netdev->dev_addr, netdev->perm_addr);
++#endif
+ 
+ 	/* Fetch max_mtu supported by HW */
+ 	max_mtu = pport_hw_max_mtu_get(pport, pport->pport_id);
+diff --git a/pportproc.c b/pportproc.c
+index 963b00b..ace0e8e 100644
+--- a/pportproc.c
++++ b/pportproc.c
+@@ -290,9 +290,15 @@ static int pportdev_seq_show(struct seq_file *seq, void *offset)
+ 		return 0;
+ 
+ 	stats = dev_get_stats(pportdev, &temp);
++	#if LINUX_VERSION_CODE >= KERNEL_VERSION(5, 17, 0)
++	seq_printf(seq,
++		   "%s  VID: %.4x	 dev->priv_flags: %llx\n",
++		   pportdev->name, pport->pport_id, pportdev->priv_flags);
++	#else
+ 	seq_printf(seq,
+ 		   "%s  VID: %.4x	 dev->priv_flags: %x\n",
+ 		   pportdev->name, pport->pport_id, pportdev->priv_flags);
++	#endif
+ 
+ 	seq_printf(seq, fmt64, "total frames received", stats->rx_packets);
+ 	seq_printf(seq, fmt64, "total bytes  received", stats->rx_bytes);

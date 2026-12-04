@@ -1,0 +1,74 @@
+diff --git a/if_pport.h b/if_pport.h
+index 5689393..5c21d78 100644
+--- a/if_pport.h
++++ b/if_pport.h
+@@ -59,7 +59,7 @@ struct pport_hw_features {
+ };
+ 
+ struct pport_hw_ops {
+-	int (*state_set)(u16 port_id, bool state);
++	int (*state_set)(u16 port_id, int state);
+ 	int (*state_get)(u16 port_id, bool *state);
+ 	int (*cached_state_get)(u16 port_id, bool *state);
+ 	int (*mtu_set)(u16 port_id, u32 mtu);
+diff --git a/pport_dev.c b/pport_dev.c
+index fb7d007..c588cc9 100644
+--- a/pport_dev.c
++++ b/pport_dev.c
+@@ -310,7 +310,7 @@ static int pport_dev_open(struct net_device *dev)
+ 	err = pport_hw_mac_set(pport, pport->pport_id, dev->dev_addr);
+ 	if (err)
+ 		goto clear_allmulti;
+-	err = pport_hw_state_set(pport, pport->pport_id, true);
++	err = pport_hw_state_set(pport, pport->pport_id, 1);
+ 	if (err)
+ 		goto clear_allmulti;
+ 	err = pport_promisc_set(dev, dev->flags & IFF_PROMISC);
+@@ -352,7 +352,11 @@ static int pport_dev_stop(struct net_device *dev)
+ 	if (!ether_addr_equal(dev->dev_addr, real_dev->dev_addr))
+ 		dev_uc_del(real_dev, dev->dev_addr);
+ 
+-	err = pport_hw_state_set(pport, pport->pport_id, false);
++	//might_sleep();
++	pport_hw_state_set(pport, pport->pport_id, 2);
++	//msleep(5);
++
++	err = pport_hw_state_set(pport, pport->pport_id, 0);
+ 	if (err)
+ 		return -EFAULT;
+ 
+@@ -1197,6 +1201,8 @@ static int pport_ethtool_set_link_ksettings(struct net_device *dev,
+ 	u8 hw_duplex;
+ 	int err;
+ 
++	//might_sleep();
++
+ 	/* set mdix only if supported */
+ 	if (tp_mdix_ctrl &&
+ 	    tp_mdix_ctrl != pport->ksettings.base.eth_tp_mdix_ctrl) {
+@@ -1246,6 +1252,9 @@ static int pport_ethtool_set_link_ksettings(struct net_device *dev,
+ 		hw_duplex = cmd->base.duplex;
+ 	}
+ 
++	pport_hw_state_set(pport, pport->pport_id, 2);
++	//msleep(5);
++
+ 	err = pport_hw_link_ksettings_set(pport, pport->pport_id, hw_autoneg,
+ 					  speed, hw_duplex);
+ 	if (err)
+diff --git a/pport_main.c b/pport_main.c
+index 1b19485..9db5826 100644
+--- a/pport_main.c
++++ b/pport_main.c
+@@ -302,9 +302,11 @@ static void pport_wq_dev_link_event(struct work_struct *work)
+ 		if (netif_carrier_ok(dev))
+ 			goto out;
+ 		netif_carrier_on(dev);
++		pport_hw_state_set(pport, pport->pport_id, 3);
+ 		if (netif_msg_link(pport))
+ 			netdev_info(dev, "link up\n");
+ 	} else {
++		pport_hw_state_set(pport, pport->pport_id, 2);
+ 		if (!netif_carrier_ok(dev))
+ 			goto out;
+ 		netif_carrier_off(dev);

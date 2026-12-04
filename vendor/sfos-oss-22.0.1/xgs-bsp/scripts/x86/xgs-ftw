@@ -1,0 +1,20 @@
+#!/bin/busybox ash
+
+export partno=$(xgs-platform -b npu0.assembly.partno)
+if [ "x$partno" = "x" ]; then
+    echo "ERROR: xgs-platform could not find partno"
+    exit 1
+fi
+
+case "$partno" in
+    AMDA0004-0001|AMDA0004-0002|AMDA0004-0003|AMDA0004-0004)
+	export IES_SERVER_PORT_FILE=$(xgs-gr-ispf.sh)
+        xgs-ftw_x86 $@
+        exit $?
+        ;;
+esac
+
+export NPU_SSH_KEY=${NPU_SSH_KEY:-/opt/sophos/keys/mvmgt.x86}
+export IP_ADDR=$(xgs-arm-ip6-addr.sh)
+
+ssh -i ${NPU_SSH_KEY} -o PasswordAuthentication=no -o StrictHostKeyChecking=no root@${IP_ADDR} "xgs-ftw $@"

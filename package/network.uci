@@ -1,0 +1,67 @@
+# XGS136 network 設定の完成形雛形
+#
+# このファイルは自動適用されない。install.sh はこのファイルを
+# /etc/config/network.xgs136-sample として置くだけで、
+# /etc/config/network への反映は手動で行う。
+#
+# 適用前に必ず書き換える箇所:
+#   - wan の username / password (PPPoE 認証情報)
+#   - lan の ipaddr (既定は 192.168.1.1)
+#
+# 対応 (実測): br-lan = 背面ラベル1-7、wan = ラベル8、sfp0 = F1。
+# globals の dhcp_default_duid は機体固有のため含めていない
+# (既存設定に値がある場合はそちらを維持する)。
+
+config interface 'loopback'
+	option device 'lo'
+	option proto 'static'
+	option ipaddr '127.0.0.1'
+	option netmask '255.0.0.0'
+
+config globals 'globals'
+	option packet_steering '1'
+
+config device
+	option name 'br-lan'
+	option type 'bridge'
+	option acceptlocal '1'
+	option mtu '1500'
+	list ports 'pport_l0s0p1'
+	list ports 'pport_l0s0p2'
+	list ports 'pport_l0s0p3'
+	list ports 'pport_l0s0p4'
+	list ports 'pport_l0s0p5'
+	list ports 'pport_l0s0p6'
+	list ports 'pport_l0s0p7'
+
+config interface 'lan'
+	option device 'br-lan'
+	option proto 'static'
+	option ipaddr '192.168.1.1'
+	option netmask '255.255.255.0'
+	option ip6assign '64'
+
+config interface 'wan'
+	option device 'pport_l0s0p8'
+	option proto 'pppoe'
+	option username '<PPPoEユーザー名>'
+	option password '<PPPoEパスワード>'
+	option ipv6 'auto'
+	option norelease '1'
+	option dns_metric '0'
+	option metric '0'
+
+config device
+	option name 'pppoe-wan'
+	option ipv6 '0'
+
+# SFP F1。光モジュールまたは DAC のみ使用可能 (RJ45 モジュールは不可)。
+# force_link は、carrier が無いと netifd が proto を起動しない
+# ゲートの回避策 (DHCP の疎通確認を未結線でも行うための指定)。
+config interface 'sfp0'
+	option proto 'dhcp'
+	option device 'pport_l0s0p9'
+	option force_link '1'
+	option metric '2'
+	option dns_metric '2'
+	option broadcast '1'

@@ -1,0 +1,13 @@
+diff --git a/src/giu_nic.c b/src/giu_nic.c
+index 5b8b66b..e2075f2 100644
+--- a/src/giu_nic.c
++++ b/src/giu_nic.c
+@@ -220,6 +220,8 @@ static int agnic_tx_done_handle_ring(struct agnic_ring *ring, int limit)
+ 
+ 		if (likely(tx_cookie->skb))
+ 			dev_consume_skb_any(tx_cookie->skb);
++		else
++			pr_err_ratelimited("%s: bad tx cookie, potentially lost skb\n", __func__);
+ 		AGNIC_RING_PTR_INC(clean_idx, 1, ring->count);
+ 		limit--;
+ 	}

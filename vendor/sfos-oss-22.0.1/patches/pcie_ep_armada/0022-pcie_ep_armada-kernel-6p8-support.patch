@@ -1,0 +1,102 @@
+diff --git a/src/giu_nic.c b/src/giu_nic.c
+index 2fe7df2..baf1ff1 100644
+--- a/src/giu_nic.c
++++ b/src/giu_nic.c
+@@ -121,10 +121,18 @@ static void agnic_get_stats64(struct net_device *dev, struct rtnl_link_stats64 *
+ 	for (ring = 0; ring < adapter->num_rx_queues; ring++) {
+ 		rx_ring = adapter->rx_ring[ring];
+ 		do {
++#if (LINUX_VERSION_CODE >= KERNEL_VERSION(6, 3, 0))
++			start = u64_stats_fetch_begin(&rx_ring->syncp);
++#else
+ 			start = u64_stats_fetch_begin_irq(&rx_ring->syncp);
++#endif
+ 			packets = rx_ring->stats.packets;
+ 			bytes   = rx_ring->stats.bytes;
++#if (LINUX_VERSION_CODE >= KERNEL_VERSION(6, 3, 0))
++		} while (u64_stats_fetch_retry(&rx_ring->syncp, start));
++#else
+ 		} while (u64_stats_fetch_retry_irq(&rx_ring->syncp, start));
++#endif
+ 		stats->rx_packets += packets;
+ 		stats->rx_bytes   += bytes;
+ 	}
+@@ -134,10 +142,18 @@ static void agnic_get_stats64(struct net_device *dev, struct rtnl_link_stats64 *
+ 	for (ring = 0; ring < adapter->num_tx_queues; ring++) {
+ 		tx_ring = adapter->tx_ring[ring];
+ 		do {
++#if (LINUX_VERSION_CODE >= KERNEL_VERSION(6, 3, 0))
++			start = u64_stats_fetch_begin(&tx_ring->syncp);
++#else
+ 			start = u64_stats_fetch_begin_irq(&tx_ring->syncp);
++#endif
+ 			packets = tx_ring->stats.packets;
+ 			bytes   = tx_ring->stats.bytes;
++#if (LINUX_VERSION_CODE >= KERNEL_VERSION(6, 3, 0))
++		} while (u64_stats_fetch_retry(&tx_ring->syncp, start));
++#else
+ 		} while (u64_stats_fetch_retry_irq(&tx_ring->syncp, start));
++#endif
+ 		stats->tx_packets += packets;
+ 		stats->tx_bytes   += bytes;
+ 	}
+@@ -2805,6 +2821,7 @@ static void agnic_free_bp_rings(struct agnic_adapter *adapter)
+ 		agnic_free_ring_resources(&adapter->bp_ring[i]);
+ }
+ 
++#if (LINUX_VERSION_CODE < KERNEL_VERSION(6, 7, 0))
+ /*
+  * Returns true if the device is already scheduled for polling.
+  */
+@@ -2812,6 +2829,7 @@ static inline int napi_is_scheduled(struct napi_struct *napi)
+ {
+ 	return test_bit(NAPI_STATE_SCHED, &napi->state);
+ }
++#endif
+ 
+ static irqreturn_t agnic_rx_irq_handler(int irq, void *data)
+ {
+diff --git a/src/giu_nic_ethtool.c b/src/giu_nic_ethtool.c
+index 385270b..bf4fd99 100644
+--- a/src/giu_nic_ethtool.c
++++ b/src/giu_nic_ethtool.c
+@@ -31,22 +31,39 @@ static int agnic_get_swq_stats(struct net_device *netdev, u64 *data)
+ 	for (i = 0; i < adapter->num_rx_queues; i++) {
+ 		ring = adapter->rx_ring[i];
+ 		do {
++#if (LINUX_VERSION_CODE >= KERNEL_VERSION(6, 3, 0))
++			start = u64_stats_fetch_begin(&ring->syncp);
++#else
+ 			start = u64_stats_fetch_begin_irq(&ring->syncp);
++#endif
+ 			data[pos++] = ring->stats.packets;
+ 			data[pos++] = ring->stats.bytes;
+ 			data[pos++] = ring->stats.errors;
++#if (LINUX_VERSION_CODE >= KERNEL_VERSION(6, 3, 0))
++		} while (u64_stats_fetch_retry(&ring->syncp, start));
++#else
+ 		} while (u64_stats_fetch_retry_irq(&ring->syncp, start));
++#endif
++
+ 	}
+ 	for (i = 0; i < adapter->num_tx_queues; i++) {
+ 		ring = adapter->tx_ring[i];
+ 		do {
++#if (LINUX_VERSION_CODE >= KERNEL_VERSION(6, 3, 0))
++			start = u64_stats_fetch_begin(&ring->syncp);
++#else
+ 			start = u64_stats_fetch_begin_irq(&ring->syncp);
++#endif
+ 			data[pos++] = ring->stats.packets;
+ 			data[pos++] = ring->stats.bytes;
+ 			data[pos++] = ring->stats.dropped_packets;
+ 			data[pos++] = ring->stats.dropped_bytes;
+ 			data[pos++] = ring->stats.errors;
++#if (LINUX_VERSION_CODE >= KERNEL_VERSION(6, 3, 0))
++		} while (u64_stats_fetch_retry(&ring->syncp, start));
++#else
+ 		} while (u64_stats_fetch_retry_irq(&ring->syncp, start));
++#endif
+ 	}
+ 
+ 	return pos;

@@ -1,0 +1,12 @@
+diff --git a/pport.h b/pport.h
+index 19933bd..7c6da1b 100644
+--- a/pport.h
++++ b/pport.h
+@@ -500,6 +500,7 @@ struct pport_net {
+ 	unsigned short name_type;
+ };
+ 
++void pport_get_device_name(char *name, struct pport_net *vn, u16 port_id);
+ 
+ /* found in socket.c */
+ void vlan_ioctl_set(int (*hook)(struct net *, void __user *));

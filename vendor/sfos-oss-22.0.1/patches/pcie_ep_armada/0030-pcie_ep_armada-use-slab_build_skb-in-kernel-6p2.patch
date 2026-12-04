@@ -1,0 +1,24 @@
+diff --git a/src/giu_nic.c b/src/giu_nic.c
+index 72d4c80..4d88817 100644
+--- a/src/giu_nic.c
++++ b/src/giu_nic.c
+@@ -12,6 +12,7 @@
+ #include <linux/platform_device.h>
+ #include <linux/pci.h>
+ #include <linux/version.h>
++#include <linux/skbuff.h>
+ #include <net/ip.h>
+ 
+ #include "giu_nic.h"
+@@ -1714,7 +1715,11 @@ static int agnic_rx_handle_ring(struct agnic_q_vector *vector, struct agnic_ring
+ 		data = cookie->buff_virt_addr;
+ 		prefetch(data + adapter->pkt_offset + desc->pkt_offset);
+ 
++#if (LINUX_VERSION_CODE >= KERNEL_VERSION(6, 2, 0))
++		skb = slab_build_skb(data);
++#else
+ 		skb = build_skb(data, 0);
++#endif
+ 		if (unlikely(!skb)) {
+ 			agnic_dev_warn("Failed to alloc rx skb (%p@%d)!\n", skb, cons_idx);
+ desc_error:

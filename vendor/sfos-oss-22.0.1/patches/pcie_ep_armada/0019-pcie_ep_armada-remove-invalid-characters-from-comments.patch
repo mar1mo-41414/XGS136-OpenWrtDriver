@@ -1,0 +1,15 @@
+diff --git a/src/giu_nic_mgmt.h b/src/giu_nic_mgmt.h
+index ebe7657..5e634d5 100644
+--- a/src/giu_nic_mgmt.h
++++ b/src/giu_nic_mgmt.h
+@@ -8,8 +8,8 @@
+  * cmd_idx	- Command Identifier, this field is OUTPUT param which will be will be
+  *		  set by the lower layer.
+  * cmd_code	- Command to be executed (out of enum agnic_cmd_codes)
+- * client_id	- Client ID � PF / VF Id
+- * client_type	- Client type � PF / VF
++ * client_id	- Client ID PF / VF Id
++ * client_type	- Client type PF / VF
+  * msg		- Message data (command parameter)
+  * msg_len	- Message data size
+  * timeout	- (not supported) Timeout for receiving reply

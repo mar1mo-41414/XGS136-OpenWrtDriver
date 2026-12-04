@@ -1,0 +1,24 @@
+diff --git a/src/giu_nic.c b/src/giu_nic.c
+index 89f1c4a..708b40a 100644
+--- a/src/giu_nic.c
++++ b/src/giu_nic.c
+@@ -198,7 +198,7 @@ static int agnic_tx_done_handle_ring(struct agnic_ring *ring, int limit)
+ 	struct agnic_cookie *cookies_list;
+ 	struct agnic_tx_cookie *tx_cookie;
+ 	int rem = 0;
+-	u16 clean_idx, cons_idx;
++	u16 clean_idx, cons_idx, prod_idx;
+ 
+ 	/* If interface was stopped, enable interrupts and exit. */
+ 	if (!netif_running(ring->netdev))
+@@ -231,8 +231,8 @@ static int agnic_tx_done_handle_ring(struct agnic_ring *ring, int limit)
+ 	/* Re-read the consumer pointer in case new packets are ready for
+ 	 * release.
+ 	 */
+-	cons_idx = readl(ring->consumer_p);
+-	rem = AGNIC_RING_NUM_OCCUPIED(cons_idx, ring->tx_next_to_reclaim, ring->count);
++	prod_idx = readl(ring->producer_p);
++	rem = AGNIC_RING_NUM_OCCUPIED(prod_idx, ring->tx_next_to_reclaim, ring->count);
+ 
+ 	if (netif_tx_queue_stopped(nq) &&
+ 	   (rem < (ring->count - AGNIC_START_Q_FREE_MIN)))

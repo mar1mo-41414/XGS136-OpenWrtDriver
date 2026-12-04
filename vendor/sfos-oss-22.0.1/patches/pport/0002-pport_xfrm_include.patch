@@ -1,0 +1,11 @@
+diff -ur pport.git/pport_dev.c pport.git.edit/pport_dev.c
+--- pport.git/pport_dev.c	2021-02-22 13:04:02.956265442 -0500
++++ pport.git.edit/pport_dev.c	2021-02-22 13:04:34.388265442 -0500
+@@ -11,6 +11,7 @@
+ #include <linux/etherdevice.h>
+ #include <linux/ethtool.h>
+ #include <linux/phy.h>
++#include <net/xfrm.h>
+ #include <net/arp.h>
+ #include <net/switchdev.h>
+ 

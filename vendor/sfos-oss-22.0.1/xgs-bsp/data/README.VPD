@@ -1,0 +1,83 @@
+The VPD (Vital Product Data) is stored in I2C EEPROMs on XGS
+platforms. The I2C buses should be accessible from NPU user space
+linux on /dev/i2c-X interfaces. The base NPU VPD EEPROM should be on
+the same I2C bus as the SPD EEPROMs for the board, but at address
+0x57. The phymod and nicmod VPD EEPROMs also have to be on Linux I2C
+interfaces, but which interface can be different on different
+platforms.
+
+The labeling and the format of the VPD on the label are in a
+specification from Sophos Manufacturing.
+
+The entries in the VPD for an NPU are (note: this is just an example -
+the values are not correct. Please refer to section 9 in the Supply
+Chain Specification (SCS) for each product for the correct values):
+
+assembly.partno=AMDA0056-0001
+assembly.revision=00
+assembly.serial=13290064
+assembly.vendor=NTM
+eth.mac=7c:5a:1c:d3:90:00
+eth.macs=22
+
+The MAC address pool for the NPU must include all direct attached to
+the NPU ports, all external ports that are off of switches and both
+sides of all backplane ports to switches on the NPU board. The
+backplane ports need a MAC address on the NPU and a different one on
+the switch. Each backplane port has to use a unique MAC address for
+pause frames to work correctly.
+
+The phymod VPD looks like:
+
+assembly.partno=AMDA0057-0001
+assembly.revision=00
+assembly.serial=13290066
+assembly.vendor=NTM
+eth.mac=7c:5a:1c:d3:90:00
+eth.macs=8
+
+The MAC address pool for a phymod should include only enough MAC
+addresses for the phymod. If there are 4 ports then there should be 4
+MAC addresses in the pool. QSFP ports need 4 addresses per port as
+they can be broken out into 4 different ports. So a 2 QSFP port phymod
+need 8 MAC addresses.
+
+The nicmod VPD looks like:
+
+assembly.partno=AMDA0058-0001
+assembly.revision=00
+assembly.serial=13290068
+assembly.vendor=NTM
+eth.mac=7c:5a:1c:d3:90:00
+eth.macs=20
+
+The nicmod MAC address pool includes 16 external ports and both sides
+of 2 backplane links.
+
+To create the binary file for the VPD start by creating a text file
+with the entries in it. Each board will require its own file. The text
+file is turned into a database file to write to the EEPROM with the
+command:
+
+xgs-platform-init -m test_file_in.txt -d binary_file_out.bin
+
+This can then be written to the VPD EEPROM.
+
+xgs-eeprom -b 0 -d 0x57 -p 1 -w binary_file_out.bin
+
+Verify that the VPD EEPROM was written correctly with:
+
+xgs-eeprom -t0:0x57
+xgs-platform-init -p
+
+The VPD EEPROMS are supposed to have a write protect that defaults to
+not allowed to write. Clearing this write protect is different on
+different platforms.
+
+For DT1 platforms the command is:
+
+gpioset 2 30=0
+
+For DT2 platforms the command is:
+
+gpioset 2 16=0

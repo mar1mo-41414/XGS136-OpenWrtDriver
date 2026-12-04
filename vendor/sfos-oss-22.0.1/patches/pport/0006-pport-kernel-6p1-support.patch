@@ -1,0 +1,15 @@
+diff --git a/pportproc.c b/pportproc.c
+index 8fa0fbc..963b00b 100644
+--- a/pportproc.c
++++ b/pportproc.c
+@@ -17,6 +17,10 @@
+ #include "pportproc.h"
+ #include "pport.h"
+ 
++#if LINUX_VERSION_CODE >= KERNEL_VERSION(5, 17, 0)
++#define PDE_DATA(i) pde_data(i)
++#endif
++
+ /****** Function Prototypes *************************************************/
+ 
+ /* Methods for preparing data for reading proc entries */

@@ -1,0 +1,61 @@
+name: CI-Build
+#ci.yml - SFOS component workflow
+run-name: SFOS Workflow [${{ github.event.inputs.base_component || github.event.pull_request.title }} RUN_NUMBER - ${{ github.event.inputs.uniqueId || github.run_number}}]
+
+#Specify when the workflow will run.
+on:
+
+  #Triggers the workflow on a pull request created or updated against the specified branch.
+  pull_request:
+    branches:
+      - staging/*
+      - feature/xgs-1US-80-epic
+
+  #This will be used for manual workflow trigger
+  workflow_dispatch:
+     #Control the pipeline with the stage inputs here
+     inputs:
+        pr_branch:
+          required: true
+          type: string
+        target_branch:
+          required: true
+          type: string
+        short_sha:
+          required: true
+          type: string
+        uniqueId:
+          type: string
+          default: NA
+        base_component:
+          type: string
+          default: NA
+
+jobs:
+
+  #This workflow currenly contains a job called "pr_review"
+  call-workflow-pr-review:
+    #Call reusable workflow
+    uses: sophos-internal/sfos-reusable-workflows/.github/workflows/ci-reusable.yml@v1.6.0
+    with:
+       #Update the flags as per component requirements
+       service_name: xgs-bsp
+       container_image: sfos-dev-docker/sfos-ubuntu:24-04-1.0.12
+       devops_tools_in_container: 'false'
+       build: "true"
+       build_script_path: ./scripts/build/build.sh
+       ci_setup: 'true'
+       unit_test: 'false'
+       sonar_scan: 'false'
+       sonar_coverage_check: 'false'
+       blackduck_scan: 'false'
+       artifact_upload: 'true'
+       af_src_path: sfos-github-artifact
+       upload_artifact_path: ./upload_to_artifact/
+       enable_semver: 'true'
+       semver_source: ./semver/semver.txt
+       enable_omc_build: "false"
+       cop_makefile_path: package/sfos/marvell-bsp/Makefile
+
+    #Below secrets section will go as it is, do no modify this section
+    secrets: inherit

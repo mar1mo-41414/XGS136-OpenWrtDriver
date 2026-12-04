@@ -1,0 +1,34 @@
+diff --git a/pport_dev.c b/pport_dev.c
+index cdc58a4..cb81667 100644
+--- a/pport_dev.c
++++ b/pport_dev.c
+@@ -1021,6 +1021,8 @@ static int pport_ethtool_set_link_ksettings(struct net_device *dev,
+ 	u8 tp_mdix_ctrl = cmd->base.eth_tp_mdix_ctrl;
+ 	unsigned long adv = 0;
+ 	u32 speed;
++	u8 hw_autoneg;
++	u8 hw_duplex;
+ 	int err;
+ 
+ 	/* set mdix only if supported */
+@@ -1064,11 +1066,16 @@ static int pport_ethtool_set_link_ksettings(struct net_device *dev,
+ 	pport_set_link_modes(&adv, *cmd->link_modes.advertising);
+ 
+ 	if ((speed == 10000 || speed == 40000) &&
+-	    cmd->base.autoneg == AUTONEG_ENABLE)
+-		return -EOPNOTSUPP;
++	    cmd->base.autoneg == AUTONEG_ENABLE) {
++		hw_autoneg = 0;
++		hw_duplex = DUPLEX_FULL;
++	} else {
++		hw_autoneg = cmd->base.autoneg;
++		hw_duplex = cmd->base.duplex;
++	}
+ 
+-	err = pport_hw_link_ksettings_set(pport, pport->pport_id, cmd->base.autoneg,
+-					  speed, cmd->base.duplex);
++	err = pport_hw_link_ksettings_set(pport, pport->pport_id, hw_autoneg,
++					  speed, hw_duplex);
+ 	if (err)
+ 		return -EOPNOTSUPP;
+ 

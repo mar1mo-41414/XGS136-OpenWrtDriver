@@ -1,0 +1,22 @@
+diff --git a/pport_dev.c b/pport_dev.c
+index eafc88a..9cf4d17 100644
+--- a/pport_dev.c
++++ b/pport_dev.c
+@@ -1246,7 +1246,7 @@ static int pport_ethtool_set_link_ksettings(struct net_device *dev,
+ 	struct pport_dev_priv *pport = pport_dev_priv(dev);
+ 	u8 tp_mdix_ctrl = cmd->base.eth_tp_mdix_ctrl;
+ 	unsigned long adv = 0;
+-	u32 speed;
++	u32 speed = 0;
+ 	u8 hw_autoneg;
+ 	u8 hw_duplex;
+ 	int err;
+@@ -1341,7 +1341,7 @@ static int pport_ethtool_set_link_ksettings(struct net_device *dev,
+ static int pport_ratelimit_link_ksettings(struct pport_dev_priv *pport,
+ 					   struct ethtool_link_ksettings *cmd)
+ {
+-	u64 lp_adv;
++	u64 lp_adv = 0;
+ 	int err;
+ 
+ 	if (__ratelimit(&pport->ratelimit)) {

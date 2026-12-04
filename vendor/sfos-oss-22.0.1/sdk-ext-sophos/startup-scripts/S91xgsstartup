@@ -1,0 +1,40 @@
+#!/bin/sh
+
+FN=$(basename $BASH_SOURCE)
+
+start() {
+        printf "Starting XGS Startup Scripts: "
+        xgs-mount-persistent.sh
+	xgs-platform-init -p
+	if [ "x$?" = "x0" ]; then
+		/sbin/xgs_startup.sh &
+	else
+		logger -s -t "$FN" "Error! xgs-platform-init failed RC=$?"
+		exit 1
+	fi
+}
+stop() {
+	printf "Stopping XGS Startup Scripts: "
+	#umsd_init 0 2 0
+}
+restart() {
+	stop
+	start
+}
+
+case "$1" in
+  start)
+  	start
+	;;
+  stop)
+  	stop
+	;;
+  restart|reload)
+  	restart
+	;;
+  *)
+	logger -s -t "$FN" "Usage: $0 {start|stop|restart}"
+	exit 1
+esac
+
+exit $?

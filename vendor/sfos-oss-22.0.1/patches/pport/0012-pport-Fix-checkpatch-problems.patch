@@ -1,0 +1,276 @@
+diff -Naurp a/pport_dev.c b/pport_dev.c
+--- a/pport_dev.c	2024-04-10 21:24:06.660039655 +0000
++++ b/pport_dev.c	2024-04-10 21:22:01.364038842 +0000
+@@ -1396,9 +1396,9 @@ static int pport_ethtool_get_link_ksetti
+ static void pport_ethtool_get_drvinfo(struct net_device *dev,
+ 				     struct ethtool_drvinfo *info)
+ {
+-	strlcpy(info->driver, pport_fullname, sizeof(info->driver));
+-	strlcpy(info->version, pport_version, sizeof(info->version));
+-	strlcpy(info->fw_version, "N/A", sizeof(info->fw_version));
++	strscpy(info->driver, pport_fullname, sizeof(info->driver));
++	strscpy(info->version, pport_version, sizeof(info->version));
++	strscpy(info->fw_version, "N/A", sizeof(info->fw_version));
+ }
+ 
+ static int pport_ethtool_get_module_info(struct net_device *dev,
+diff -Naurp a/pport.h b/pport.h
+--- a/pport.h	2024-04-10 21:24:06.660039655 +0000
++++ b/pport.h	2024-04-10 21:22:01.364038842 +0000
+@@ -58,172 +58,172 @@
+ 			pport->cfg_hw_ops : (*(pport->def_hw_ops)))
+ 
+ #define pport_hw_state_set(pport, port_id, state) \
+-	(p_hw_ops && p_hw_ops->state_set) ? \
+-	p_hw_ops->state_set(port_id, state) : 0
++	((p_hw_ops && p_hw_ops->state_set) ?	  \
++	 p_hw_ops->state_set(port_id, state) : 0)
+ 
+ #define pport_hw_state_get(pport, port_id, state) \
+-	(p_hw_ops && p_hw_ops->state_get) ? \
+-	p_hw_ops->state_get(port_id, state) : 0
++	((p_hw_ops && p_hw_ops->state_get) ?	  \
++	 p_hw_ops->state_get(port_id, state) : 0)
+ 
+ #define pport_hw_cached_state_get(pport, port_id, state) \
+-	(p_hw_ops && p_hw_ops->state_get) ? \
+-	p_hw_ops->cached_state_get(port_id, state) : 0
++	((p_hw_ops && p_hw_ops->state_get) ?		 \
++	 p_hw_ops->cached_state_get(port_id, state) : 0)
+ 
+ #define pport_hw_mtu_set(pport, port_id, mtu) \
+-	(p_hw_ops && p_hw_ops->mtu_set) ? \
+-	p_hw_ops->mtu_set(port_id, mtu) : 0
++	((p_hw_ops && p_hw_ops->mtu_set) ?    \
++	 p_hw_ops->mtu_set(port_id, mtu) : 0)
+ 
+ #define pport_hw_max_mtu_get(pport, port_id) \
+-	(p_hw_ops && p_hw_ops->max_mtu_get) ? \
+-	p_hw_ops->max_mtu_get(port_id) : 0
++	((p_hw_ops && p_hw_ops->max_mtu_get) ?	\
++	 p_hw_ops->max_mtu_get(port_id) : 0)
+ 
+ #define pport_hw_mac_set(pport, port_id, mac) \
+-	(p_hw_ops && p_hw_ops->mac_set) ? \
+-	p_hw_ops->mac_set(port_id, mac) : 0
++	((p_hw_ops && p_hw_ops->mac_set) ?    \
++	 p_hw_ops->mac_set(port_id, mac) : 0)
+ 
+ #define pport_hw_max_mac_filter_get(pport, port_id, mac, unicast, multicast) \
+-	(p_hw_ops && p_hw_ops->max_mac_filter_get) ? \
+-	p_hw_ops->max_mac_filter_get(port_id, mac, unicast, multicast) : 0
++	((p_hw_ops && p_hw_ops->max_mac_filter_get) ?			\
++	 p_hw_ops->max_mac_filter_get(port_id, mac, unicast, multicast) : 0)
+ 
+ #define pport_hw_mc_filter_add(pport, port_id, mac) \
+-	(p_hw_ops && p_hw_ops->mc_filter_add) ? \
+-	p_hw_ops->mc_filter_add(port_id, mac) : 0
++	((p_hw_ops && p_hw_ops->mc_filter_add) ?    \
++	 p_hw_ops->mc_filter_add(port_id, mac) : 0)
+ 
+ #define pport_hw_mc_filter_delete(pport, port_id, mac) \
+-	(p_hw_ops && p_hw_ops->mc_filter_delete) ? \
+-	p_hw_ops->mc_filter_delete(port_id, mac) : 0
++	((p_hw_ops && p_hw_ops->mc_filter_delete) ?    \
++	 p_hw_ops->mc_filter_delete(port_id, mac) : 0)
+ 
+ #define pport_hw_mc_filter_flush(pport, port_id) \
+-	(p_hw_ops && p_hw_ops->mc_filter_flush) ? \
+-	p_hw_ops->mc_filter_flush(port_id) : 0
++	((p_hw_ops && p_hw_ops->mc_filter_flush) ?	\
++	 p_hw_ops->mc_filter_flush(port_id) : 0)
+ 
+ #define pport_hw_uc_filter_add(pport, port_id, mac) \
+-	(p_hw_ops && p_hw_ops->uc_filter_add) ? \
+-	p_hw_ops->uc_filter_add(port_id, mac) : 0
++	((p_hw_ops && p_hw_ops->uc_filter_add) ?    \
++	 p_hw_ops->uc_filter_add(port_id, mac) : 0)
+ 
+ #define pport_hw_uc_filter_delete(pport, port_id, mac) \
+-	(p_hw_ops && p_hw_ops->uc_filter_delete) ? \
+-	p_hw_ops->uc_filter_delete(port_id, mac) : 0
++	((p_hw_ops && p_hw_ops->uc_filter_delete) ?    \
++	 p_hw_ops->uc_filter_delete(port_id, mac) : 0)
+ 
+ #define pport_hw_uc_filter_flush(pport, port_id) \
+-	(p_hw_ops && p_hw_ops->uc_filter_flush) ? \
+-	p_hw_ops->uc_filter_flush(port_id) : 0
++	((p_hw_ops && p_hw_ops->uc_filter_flush) ?	\
++	 p_hw_ops->uc_filter_flush(port_id) : 0)
+ 
+ #define pport_hw_mac_get(pport, port_id, mac) \
+-	(p_hw_ops && p_hw_ops->mac_get) ? \
+-	p_hw_ops->mac_get(port_id, mac) : 0
++	((p_hw_ops && p_hw_ops->mac_get) ?    \
++	 p_hw_ops->mac_get(port_id, mac) : 0)
+ 
+ #define pport_hw_promisc_set(pport, port_id, promisc) \
+-	(p_hw_ops && p_hw_ops->promisc_set) ? \
+-	p_hw_ops->promisc_set(port_id, promisc) : 0
++	((p_hw_ops && p_hw_ops->promisc_set) ?	      \
++	 p_hw_ops->promisc_set(port_id, promisc) : 0)
+ 
+ #define pport_hw_allmulti_set(pport, port_id, promisc) \
+-	(p_hw_ops && p_hw_ops->allmulti_set) ? \
+-	p_hw_ops->allmulti_set(port_id, promisc) : 0
++	((p_hw_ops && p_hw_ops->allmulti_set) ?	       \
++	 p_hw_ops->allmulti_set(port_id, promisc) : 0)
+ 
+ #define pport_hw_set_features(pport, port_id, features) \
+-	(p_hw_ops && p_hw_ops->set_features) ? \
+-	p_hw_ops->set_features(port_id, features) : 0
++	((p_hw_ops && p_hw_ops->set_features) ?		\
++	 p_hw_ops->set_features(port_id, features) : 0)
+ 
+ #define pport_hw_get_features(pport, port_id, features) \
+-	(p_hw_ops && p_hw_ops->get_features) ? \
+-	p_hw_ops->get_features(port_id, features) : 0
++	((p_hw_ops && p_hw_ops->get_features) ?		\
++	 p_hw_ops->get_features(port_id, features) : 0)
+ 
+ #define pport_hw_set_pauseparam(pport, port_id, autoneg, rx_pause, tx_pause) \
+-	(p_hw_ops && p_hw_ops->get_pauseparam) ? \
+-	p_hw_ops->set_pauseparam(port_id, autoneg, rx_pause, tx_pause) : 0
++	((p_hw_ops && p_hw_ops->get_pauseparam) ?			\
++	 p_hw_ops->set_pauseparam(port_id, autoneg, rx_pause, tx_pause) : 0)
+ 
+ #define pport_hw_get_pauseparam(pport, port_id, autoneg, rx_pause, tx_pause) \
+-	(p_hw_ops && p_hw_ops->get_pauseparam) ? \
+-	p_hw_ops->get_pauseparam(port_id, autoneg, rx_pause, tx_pause) : 0
++	((p_hw_ops && p_hw_ops->get_pauseparam) ?			\
++	 p_hw_ops->get_pauseparam(port_id, autoneg, rx_pause, tx_pause) : 0)
+ 
+ #define pport_hw_set_fecparam(pport, port_id, active_fec, fec) \
+-	(p_hw_ops && p_hw_ops->set_fecparam) ? \
+-	p_hw_ops->set_fecparam(port_id, active_fec, fec) : 0
++	((p_hw_ops && p_hw_ops->set_fecparam) ?		       \
++	 p_hw_ops->set_fecparam(port_id, active_fec, fec) : 0)
+ 
+ #define pport_hw_get_fecparam(pport, port_id, active_fec, fec) \
+-	(p_hw_ops && p_hw_ops->get_fecparam) ? \
+-	p_hw_ops->get_fecparam(port_id, active_fec, fec) : 0
++	((p_hw_ops && p_hw_ops->get_fecparam) ?		       \
++	 p_hw_ops->get_fecparam(port_id, active_fec, fec) : 0)
+ 
+ #define pport_hw_get_ethtool_stats(pport, port_id, port_stats, size) \
+-	(p_hw_ops && p_hw_ops->get_ethtool_stats) ? \
+-	p_hw_ops->get_ethtool_stats(port_id, port_stats, size) : 0
++	((p_hw_ops && p_hw_ops->get_ethtool_stats) ?		     \
++	 p_hw_ops->get_ethtool_stats(port_id, port_stats, size) : 0)
+ 
+ #define pport_hw_get_ethtool_cached_stats(pport, port_id, port_stats, size) \
+-	(p_hw_ops && p_hw_ops->get_ethtool_cached_stats) ? \
+-	p_hw_ops->get_ethtool_cached_stats(port_id, port_stats, size) : 0
++	((p_hw_ops && p_hw_ops->get_ethtool_cached_stats) ?		\
++	 p_hw_ops->get_ethtool_cached_stats(port_id, port_stats, size) : 0)
+ 
+ #define pport_hw_link_modes_get_supported(pport, port_id, supported) \
+-	(p_hw_ops && p_hw_ops->link_modes_get_supported) ? \
+-	p_hw_ops->link_modes_get_supported(port_id, supported) : 0
++	((p_hw_ops && p_hw_ops->link_modes_get_supported) ?	     \
++	 p_hw_ops->link_modes_get_supported(port_id, supported) : 0)
+ 
+ #define pport_hw_link_speed_set(pport, port_id, speed) \
+-	(p_hw_ops && p_hw_ops->link_speed_set) ? \
+-	p_hw_ops->link_speed_set(port_id, speed) : 0
++	((p_hw_ops && p_hw_ops->link_speed_set) ?      \
++	 p_hw_ops->link_speed_set(port_id, speed) : 0)
+ 
+ #define pport_hw_link_speed_get(pport, port_id, speed) \
+-	(p_hw_ops && p_hw_ops->link_speed_get) ? \
+-	p_hw_ops->link_speed_get(port_id, speed) : 0
++	((p_hw_ops && p_hw_ops->link_speed_get) ?      \
++	 p_hw_ops->link_speed_get(port_id, speed) : 0)
+ 
+ #define pport_hw_link_duplex_set(pport, port_id, duplex) \
+-	(p_hw_ops && p_hw_ops->link_duplex_set) ? \
+-	p_hw_ops->link_duplex_set(port_id, duplex) : 0
++	((p_hw_ops && p_hw_ops->link_duplex_set) ?	 \
++	 p_hw_ops->link_duplex_set(port_id, duplex) : 0)
+ 
+ #define pport_hw_link_duplex_get(pport, port_id, duplex) \
+-	(p_hw_ops && p_hw_ops->link_duplex_get) ? \
+-	p_hw_ops->link_duplex_get(port_id, duplex) : 0
++	((p_hw_ops && p_hw_ops->link_duplex_get) ?	 \
++	 p_hw_ops->link_duplex_get(port_id, duplex) : 0)
+ 
+ #define pport_hw_link_autoneg_set(pport, port_id, autoneg) \
+-	(p_hw_ops && p_hw_ops->link_autoneg_set) ? \
+-	p_hw_ops->link_autoneg_set(port_id, autoneg) : 0
++	((p_hw_ops && p_hw_ops->link_autoneg_set) ?	   \
++	 p_hw_ops->link_autoneg_set(port_id, autoneg) : 0)
+ 
+ #define pport_hw_link_autoneg_get(pport, port_id, autoneg) \
+-	(p_hw_ops && p_hw_ops->link_autoneg_get) ? \
+-	p_hw_ops->link_autoneg_get(port_id, autoneg) : 0
++	((p_hw_ops && p_hw_ops->link_autoneg_get) ?	   \
++	 p_hw_ops->link_autoneg_get(port_id, autoneg) : 0)
+ 
+ #define pport_hw_link_type_get(pport, port_id, port_type) \
+-	(p_hw_ops && p_hw_ops->link_type_get) ? \
+-	p_hw_ops->link_type_get(port_id, port_type) : 0
++	((p_hw_ops && p_hw_ops->link_type_get) ?	  \
++	 p_hw_ops->link_type_get(port_id, port_type) : 0)
+ 
+ #define pport_hw_link_advertising_set(pport, port_id, advertising) \
+-	(p_hw_ops && p_hw_ops->link_advertising_set) ? \
+-	p_hw_ops->link_advertising_set(port_id, advertising) : 0
++	((p_hw_ops && p_hw_ops->link_advertising_set) ?		   \
++	 p_hw_ops->link_advertising_set(port_id, advertising) : 0)
+ 
+ #define pport_hw_link_advertising_get(pport, port_id, advertising) \
+-	(p_hw_ops && p_hw_ops->link_advertising_get) ? \
+-	p_hw_ops->link_advertising_get(port_id, advertising) : 0
++	((p_hw_ops && p_hw_ops->link_advertising_get) ?		   \
++	 p_hw_ops->link_advertising_get(port_id, advertising) : 0)
+ 
+ #define pport_hw_link_lp_advertising_get(pport, port_id, lp_advertising) \
+-	(p_hw_ops && p_hw_ops->mac_set) ? \
+-	p_hw_ops->link_lp_advertising_get(port_id, lp_advertising) : 0
++	((p_hw_ops && p_hw_ops->mac_set) ?				\
++	 p_hw_ops->link_lp_advertising_get(port_id, lp_advertising) : 0)
+ 
+ #define pport_hw_eth_tp_mdix_set(pport, port_id, eth_tp_mdix_ctrl) \
+-	(p_hw_ops && p_hw_ops->eth_tp_mdix_set) ? \
+-	p_hw_ops->eth_tp_mdix_set(port_id, eth_tp_mdix_ctrl) : 0
++	((p_hw_ops && p_hw_ops->eth_tp_mdix_set) ?		   \
++	 p_hw_ops->eth_tp_mdix_set(port_id, eth_tp_mdix_ctrl) : 0)
+ 
+ #define pport_hw_eth_tp_mdix_get(pport, port_id, eth_tp_mdix_ctrl) \
+-	(p_hw_ops && p_hw_ops->eth_tp_mdix_get) ? \
+-	p_hw_ops->eth_tp_mdix_get(port_id, eth_tp_mdix_ctrl) : 0
++	((p_hw_ops && p_hw_ops->eth_tp_mdix_get) ?		   \
++	 p_hw_ops->eth_tp_mdix_get(port_id, eth_tp_mdix_ctrl) : 0)
+ 
+ #define pport_hw_set_phys_id(pport, port_id, state) \
+-	(p_hw_ops && p_hw_ops->set_phys_id) ? \
+-	p_hw_ops->set_phys_id(port_id, state) : 0
++	((p_hw_ops && p_hw_ops->set_phys_id) ?	    \
++	 p_hw_ops->set_phys_id(port_id, state) : 0)
+ 
+ #define pport_hw_get_module_info(pport, port_id, type, len) \
+-	(p_hw_ops && p_hw_ops->get_module_info) ? \
+-	p_hw_ops->get_module_info(port_id, type, len) : 0
++	((p_hw_ops && p_hw_ops->get_module_info) ?	    \
++	 p_hw_ops->get_module_info(port_id, type, len) : 0)
+ 
+ #define pport_hw_get_module_eeprom(pport, port_id, data, len) \
+-	(p_hw_ops && p_hw_ops->get_module_eeprom) ? \
+-	p_hw_ops->get_module_eeprom(port_id, data, len) : 0
++	((p_hw_ops && p_hw_ops->get_module_eeprom) ?	      \
++	 p_hw_ops->get_module_eeprom(port_id, data, len) : 0)
+ 
+ #define pport_hw_link_ksettings_set(pport, port_id, autoneg, speed, duplex) \
+-	(p_hw_ops && p_hw_ops->link_ksettings_set) ? \
+-	p_hw_ops->link_ksettings_set(port_id, autoneg, speed, duplex) : 0
++	((p_hw_ops && p_hw_ops->link_ksettings_set) ?			\
++	 p_hw_ops->link_ksettings_set(port_id, autoneg, speed, duplex) : 0)
+ 
+ #define pport_hw_link_ksettings_get(pport, port_id, autoneg, speed, duplex) \
+-	(p_hw_ops && p_hw_ops->link_ksettings_get) ? \
+-	p_hw_ops->link_ksettings_get(port_id, autoneg, speed, duplex) : 0
++	((p_hw_ops && p_hw_ops->link_ksettings_get) ?			\
++	 p_hw_ops->link_ksettings_get(port_id, autoneg, speed, duplex) : 0)
+ 
+ struct pport_pauseparam {
+ 	u32	autoneg;

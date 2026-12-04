@@ -1,0 +1,22 @@
+diff --git a/pport_dev.c b/pport_dev.c
+index d0c53c6..4ecefd7 100644
+--- a/pport_dev.c
++++ b/pport_dev.c
+@@ -1451,6 +1451,17 @@ static int pport_dev_init(struct net_device *dev)
+ 
+ 	/* ipv6 shared card related stuff */
+ 	dev->dev_id = real_dev->dev_id;
++
++	/* NOTE!!!!!!!!!!!!!
++	 * pport_hw_mac_get will do _NOTHING_ if there is no
++	 * hwops backing the device, to avoid using stack memory
++	 * in dev_addr we prepop with the previous value
++	 */
++#if LINUX_VERSION_CODE >= KERNEL_VERSION(5, 17, 0)
++	ether_addr_copy(mac_buff, dev->dev_addr);
++#else
++	memcpy(mac_buff, dev->dev_addr, sizeof(mac_buff));
++#endif
+ 	err = pport_hw_mac_get(pport, pport->pport_id, mac_buff);
+ 	if (err)
+ 		return -EFAULT;

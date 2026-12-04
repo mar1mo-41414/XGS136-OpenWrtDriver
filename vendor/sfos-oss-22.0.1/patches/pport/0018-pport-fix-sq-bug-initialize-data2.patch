@@ -1,0 +1,13 @@
+diff --git a/pport_dev.c b/pport_dev.c
+index 4c6b5f2..fbffd8f 100644
+--- a/pport_dev.c
++++ b/pport_dev.c
+@@ -1448,7 +1448,7 @@ static int pport_ethtool_get_module_eeprom(struct net_device *dev,
+ {
+ 	const struct pport_dev_priv *pport = pport_dev_priv(dev);
+ 	int err;
+-	u8 data2[256];
++	u8 data2[256] = {0};
+ 
+ 	if (!pport->sff_type)
+ 		return -EOPNOTSUPP;

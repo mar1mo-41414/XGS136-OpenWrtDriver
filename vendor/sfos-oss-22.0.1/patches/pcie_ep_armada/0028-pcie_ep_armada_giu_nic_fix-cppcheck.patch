@@ -1,0 +1,42 @@
+diff --git a/src/giu_nic.c b/src/giu_nic.c
+index d62a2a8..cc92772 100644
+--- a/src/giu_nic.c
++++ b/src/giu_nic.c
+@@ -779,8 +779,8 @@ static void agnic_add_rx_mc_addr(struct net_device *dev)
+ static void agnic_remove_mc_addr(struct net_device *dev)
+ {
+ 	struct agnic_adapter  *adapter = netdev_priv(dev);
+-	struct netdev_hw_addr *ha;
+-	struct agnic_mc_addr  *mc_addr;
++	struct netdev_hw_addr *ha = NULL;
++	struct agnic_mc_addr  *mc_addr = NULL;
+ 	int ret, rep_count = 0;
+ 	char addr[ETH_ALEN];
+ 	bool hw_exist;
+@@ -833,7 +833,7 @@ static void agnic_send_mc_addr_list(struct net_device *dev)
+ {
+ 	int    ret;
+ 	struct agnic_adapter  *adapter = netdev_priv(dev);
+-	struct agnic_mc_addr *mc_addr;
++	struct agnic_mc_addr *mc_addr = NULL;
+ 
+ 	list_for_each_entry(mc_addr, &adapter->mc_list.list, list) {
+ 		ret = agnic_add_mac_addr(dev, mc_addr->addr);
+@@ -2182,7 +2182,7 @@ static void agnic_irqpoll_timer_handler(unsigned long data)
+ static void agnic_del_irqpoll_timer(struct agnic_adapter *adapter)
+ {
+ 	struct timer_list *timer_pcpu;
+-	int cpu;
++	int cpu = 0;
+ 
+ 	if (!adapter->irqpoll_timer_pcpu)
+ 		return;
+@@ -4207,7 +4207,7 @@ int agnic_net_probe(struct device *dev, struct agnic_config_mem *nic_cfg)
+ 	struct net_device	*netdev = armada_dev->agnic_netdev;
+ 	struct agnic_adapter	*adapter = netdev_priv(netdev);
+ 	cpumask_t		*affinity_mask;
+-	int			ret, cpu, i;
++	int			ret, cpu = 0, i;
+ 
+ 	/* If msix setup function is provided, then msix en / dis callbacks are
+ 	 * mandatory.

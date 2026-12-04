@@ -1,0 +1,183 @@
+From 881d7e6750ca4517b72b8403a621cb5573ac6151 Mon Sep 17 00:00:00 2001
+From: Yan Markman <ymarkman@marvell.com>
+Date: Thu, 24 Mar 2022 13:55:17 +0200
+Subject: [PATCH 02/10] pcinet: mvmgmt interface down-up fix
+
+This patch adjusts pcinet mvmgmt interface
+down/up sequence to fix next problems on down->up:
+- Target crash on memory
+- Host napi_enable::BUG_ON(!test_bit(NAPI_STATE_SCHED, state))
+- "Cannot allocate memory" crash on host side
+- Host NETWORK total stuck on napi_disable
+- Loss interface properties on host side
+
+The fixed points are:
+- Do not free/alloc shared (host-target) memory resources
+ on device stop/open and link down/up (do this once only).
+- Correct use for __PCINET_LINK_STOP flag.
+- netif_carrier_off call AFTER the napi_disable.
+- detect fast sequence down-up-down-up generated (sometimes) by NET-stack
+  upon user command "ifconfig down up" and take a delay for HOST-TARGET sync
+- Limit wait for peer on link change, print "wait for peer timeout" and exit.
+  ifconfig is locking NET-stack, HOST became unavailable, so an infinite
+  waiting must be eliminated (caused by recoverable peer bad state or even by
+  dead-PCI or dead-peer)
+
+Signed-off-by: Yan Markman <ymarkman@marvell.com>
+Change-Id: I4b0c8ccd1a2e4ae562052da4b1e192f59dbac0fb
+Reviewed-on: https://sj1git1.cavium.com/c/IP/SW/pcie_ep/pcie_ep_armada/+/73356
+Tested-by: Stefan Chulski <stefanc@marvell.com>
+Reviewed-by: Stefan Chulski <stefanc@marvell.com>
+---
+ src/pcinet.c | 45 +++++++++++++++++++++++++++++++++------------
+ src/pcinet.h |  5 ++++-
+ 2 files changed, 37 insertions(+), 13 deletions(-)
+
+diff --git a/src/pcinet.c b/src/pcinet.c
+index 392808c..d109096 100644
+--- a/src/pcinet.c
++++ b/src/pcinet.c
+@@ -537,8 +537,6 @@ static int __pcinet_stop(struct net_device *netdev)
+ 	struct pci_net_prv *priv = netdev_priv(netdev);
+ 	struct pci_net *pcinet = priv->pcinet;
+ 
+-	set_bit(__PCINET_LINK_STOP, &priv->flags);
+-
+ 	if (priv->polling)
+ 		del_timer(&priv->rx_poll_timer);
+ 	else {
+@@ -547,12 +545,8 @@ static int __pcinet_stop(struct net_device *netdev)
+ 	}
+ 
+ 	netif_tx_disable(netdev);
+-
+-	netif_carrier_off(netdev);
+-
+ 	napi_disable(&priv->napi);
+-
+-	pcinet_free_port(pcinet, priv);
++	netif_carrier_off(netdev);
+ 
+ 	return 0;
+ }
+@@ -575,11 +569,19 @@ static int pcinet_stop(struct net_device *netdev)
+ 	struct device *dev = pcinet->dev;
+ 	struct pci_net_shared_cfg *pcinet_cfg = pcinet->cfg_base;
+ 	bool peer_is_down;
++	int retries;
++
++	/* yield for "ifconfig down up" ~ fast down-up-down-up */
++	msleep(30);
++	if (pcinet_cfg->link_status == PCINET_LINK_HOST_UP)
++		msleep(2000);
+ 
+ 	cancel_delayed_work_sync(&priv->pcinet_link);
+ 
+-	if (!test_bit(__PCINET_LINK_STOP, &priv->flags))
++	if (!test_bit(__PCINET_LINK_STOP, &priv->flags)) {
++		set_bit(__PCINET_LINK_STOP, &priv->flags);
+ 		__pcinet_stop(netdev);
++	}
+ 
+ 	if (pcinet_cfg->link_status == PCINET_LINK_IS_DOWN)
+ 		peer_is_down = true;
+@@ -589,10 +591,16 @@ static int pcinet_stop(struct net_device *netdev)
+ 		pcinet_cfg->link_change = true;
+ 	}
+ 
+-	/* wait for peer to notice link change */
++	/* wait for peer to notice link change
++	 * ifconfig locks the net-stack. Limit wait to prevent total stuck on
++	 * infinit wait (recoverable bad-peer-state or dead PCIe or dead peer).
++	 */
+ 	if (!peer_is_down) {
+-		while (pcinet_cfg->link_status != PCINET_LINK_IS_DOWN)
+-		 	udelay(10);
++		retries = 4 * (MSEC_PER_SEC / 30);
++		while (pcinet_cfg->link_status != PCINET_LINK_IS_DOWN && retries--)
++			msleep(30);
++		if (!retries)
++			pcinet_dev_info("%s: wait for peer timeout", netdev->name);
+ 	}
+ 
+ 	pcinet_dev_info("%s: stopped", netdev->name);
+@@ -612,10 +620,13 @@ static int pcinet_stop(struct net_device *netdev)
+ void pcinet_remove(struct net_device *netdev)
+ {
+ 	struct pci_net_prv *priv = netdev_priv(netdev);
++	struct pci_net *pcinet = priv->pcinet;
+ 
+ 	if (!priv->polling)
+ 		mv_free_dbell_irq(priv->pcinet->fclt_nhdl, 0, netdev);
+ 
++	pcinet_free_port(pcinet, priv);
++
+ 	unregister_netdev(netdev);
+ 
+ 	free_netdev(netdev);
+@@ -623,6 +634,9 @@ void pcinet_remove(struct net_device *netdev)
+ 
+ static int pcinet_free_port(struct pci_net *pcinet, struct pci_net_prv *priv)
+ {
++	if (!priv->init_resources_done)
++		return 0;
++
+ 	pcinet_dbg("releasing port, freeing memory\n");
+ 
+ 	if (priv->host) {
+@@ -640,6 +654,9 @@ static int pcinet_init_port(struct pci_net *pcinet, struct pci_net_prv *priv)
+ 	struct device *dev = pcinet->dev;
+ 	int ret = 0;
+ 
++	if (priv->init_resources_done)
++		return ret;
++
+ 	if (priv->host) {
+ 		pcinet_dbg("Running in host-mode, allocating memory\n");
+ 		ret = pcinet_host_init_resources(pcinet->dev, pcinet, priv);
+@@ -655,6 +672,7 @@ static int pcinet_init_port(struct pci_net *pcinet, struct pci_net_prv *priv)
+ 		ret = pcinet_target_init_resources(pcinet->dev, pcinet, priv);
+ 	}
+ 
++	priv->init_resources_done = (ret == 0);
+ 	if (ret)
+ 		pcinet_dev_err("%s: Failed to allocate resources\n",
+ 				netdev->name);
+@@ -664,7 +682,9 @@ static int pcinet_init_port(struct pci_net *pcinet, struct pci_net_prv *priv)
+ 
+ static void pcinet_worker_link_up(struct pci_net_prv *priv)
+ {
+-	netif_carrier_on(priv->netdev);
++	if (test_bit(__PCINET_LINK_STOP, &priv->flags))
++		return;
++
+ 	napi_enable(&priv->napi);
+ 
+ 	if (priv->polling) {
+@@ -675,6 +695,7 @@ static void pcinet_worker_link_up(struct pci_net_prv *priv)
+ 			mv_dbell_enable(priv->pcinet->fclt_nhdl, 0);
+ 	}
+ 	netif_tx_start_all_queues(priv->netdev);
++	netif_carrier_on(priv->netdev);
+ }
+ 
+ /*
+diff --git a/src/pcinet.h b/src/pcinet.h
+index 3c650b0..1c4d384 100644
+--- a/src/pcinet.h
++++ b/src/pcinet.h
+@@ -78,7 +78,10 @@ struct pci_net_prv {
+ 	spinlock_t		lock;
+ 	struct napi_struct	napi;
+ 	unsigned long		flags;
+-	int			init_done;
++
++	u8			init_done; /* on open */
++	u8			init_resources_done; /* on worker */
++	u8			pad[2];
+ 
+ 	struct timer_list	rx_poll_timer;
+ 	struct hrtimer		tx_done_timer;
+-- 
+2.25.1
+

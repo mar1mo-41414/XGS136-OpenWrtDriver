@@ -1,0 +1,42 @@
+diff -Naurp a/pport_dev.c b/pport_dev.c
+--- a/pport_dev.c	2025-06-04 13:59:33.278647653 +0000
++++ b/pport_dev.c	2025-06-04 13:55:10.844654246 +0000
+@@ -1410,14 +1410,34 @@ static int pport_ethtool_get_link_ksetti
+ 		cmd->base.autoneg = pport->ksettings.base.autoneg;
+ 		return 0;
+ 	}
+-
+-	err = pport_ratelimit_link_ksettings(pport, cmd);
+-	if (err)
+-		return -EOPNOTSUPP;
++	/* can't skip if the speed or duplex isn't set */
++	if (pport->ksettings.base.speed == SPEED_UNKNOWN ||
++	    pport->ksettings.base.duplex == DUPLEX_UNKNOWN) {
++		err = pport_hw_link_ksettings_get(pport, pport->pport_id,
++						  &cmd->base.autoneg,
++						  &cmd->base.speed,
++						  &cmd->base.duplex);
++		if (err) {
++			netdev_err(dev, "failed to get port ksettings\n");
++			return -EOPNOTSUPP;
++		}
++	} else {
++		err = pport_ratelimit_link_ksettings(pport, cmd);
++		if (err)
++			return -EOPNOTSUPP;
++	}
+ 
+ 	pport->ksettings.base.autoneg = cmd->base.autoneg;
+ 	pport->ksettings.base.speed = cmd->base.speed;
+ 	pport->ksettings.base.duplex = cmd->base.duplex;
++	/* no speed or duplex treat as link down */
++	if (pport->ksettings.base.speed == SPEED_UNKNOWN ||
++	    pport->ksettings.base.duplex == DUPLEX_UNKNOWN) {
++		pport_hw_state_set(pport, pport->pport_id, 2);
++		netif_carrier_off(dev);
++		if (netif_msg_link(pport))
++			netdev_info(dev, "link down\n");
++	}
+ 
+ 	return 0;
+ }

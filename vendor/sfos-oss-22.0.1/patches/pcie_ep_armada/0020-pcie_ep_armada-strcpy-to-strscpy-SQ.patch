@@ -1,0 +1,24 @@
+diff -Naurp a/src/giu_nic.c b/src/giu_nic.c
+--- a/src/giu_nic.c	2024-04-23 21:30:16.843977650 +0000
++++ b/src/giu_nic.c	2024-04-23 21:36:13.587972190 +0000
+@@ -4126,7 +4126,7 @@ static int agnic_netdev_init(struct devi
+ #endif
+ 
+ 	agnic_probe_debug("Register network device\n");
+-	strcpy(netdev->name, "mv-pcimux%d");
++	strscpy(netdev->name, "mv-pcimux%d", sizeof(netdev->name));
+ 	ret = register_netdev(netdev);
+ 	if (ret)
+ 		goto err_register;
+diff -Naurp a/src/pcinet.c b/src/pcinet.c
+--- a/src/pcinet.c	2024-04-23 21:30:16.843977650 +0000
++++ b/src/pcinet.c	2024-04-23 21:36:13.587972190 +0000
+@@ -1144,7 +1144,7 @@ int pcinet_init(struct device *dev, stru
+ 	netdev->netdev_ops = &pcinet_dev_ops;
+ 	netdev->flags &= ~IFF_MULTICAST;
+ 	sprintf(name, "mvmgmt%d", netdev->ifindex);
+-	strcpy(netdev->name, name);
++	strscpy(netdev->name, name, sizeof(netdev->name));
+ 
+ 	/* Initialize the private device structure */
+ 	priv = netdev_priv(netdev);

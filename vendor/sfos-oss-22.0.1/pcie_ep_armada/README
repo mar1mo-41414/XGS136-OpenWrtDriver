@@ -1,0 +1,17 @@
+Make host modules
+
+export PPORT_INC_DIR=</path/to/pport>
+export KDIR=/lib/modules/4.15.0-29-generic/build
+export ARCH=x86_64
+MV_PCIE_EP_HOST=m make clean
+MV_PCIE_EP_HOST=m make
+
+Make target modules:
+
+export KDIR=</path/to/linux>
+export PPORT_INC_DIR=</path/to/pport>
+export ARCH=arm64
+export CROSS_COMPILE=</path/to/aarch64-marvell-linux-gnu->
+MV_PCIE_EP_TARGET=m make clean
+MV_PCIE_EP_TARGET=m make
+

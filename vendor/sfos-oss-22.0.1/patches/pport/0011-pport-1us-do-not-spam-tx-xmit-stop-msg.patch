@@ -1,0 +1,15 @@
+diff --git a/pport_main.c b/pport_main.c
+index 9db5826..95f6554 100644
+--- a/pport_main.c
++++ b/pport_main.c
+@@ -306,9 +306,9 @@ static void pport_wq_dev_link_event(struct work_struct *work)
+ 		if (netif_msg_link(pport))
+ 			netdev_info(dev, "link up\n");
+ 	} else {
+-		pport_hw_state_set(pport, pport->pport_id, 2);
+ 		if (!netif_carrier_ok(dev))
+ 			goto out;
++		pport_hw_state_set(pport, pport->pport_id, 2);
+ 		netif_carrier_off(dev);
+ 		if (netif_msg_link(pport))
+ 			netdev_info(dev, "link down\n");

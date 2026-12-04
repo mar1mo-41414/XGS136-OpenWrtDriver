@@ -1,0 +1,79 @@
+diff --git a/src/facility_host.c b/src/facility_host.c
+index a71df1d..79d53a6 100644
+--- a/src/facility_host.c
++++ b/src/facility_host.c
+@@ -84,6 +84,13 @@ struct fclts_conf {
+ struct fclts_conf	*fclts_conf;		/* facilities manage db */
+ static struct kobject	*fclt_kobject;		/* sysfs kernel object	*/
+ 
++struct t2h_data *facility_t2h_dbell_get(int handle, uint32_t dbell);
++int mv_facility_conf_init(struct device *dev);
++int mv_get_bar_vf_off(int bar_nr, u64 *bar_vf_off);
++void mv_facility_conf_release(void);
++void mv_facility_host_is_alive(int handle);
++int mv_get_msi_id(int handle, uint32_t dbell, uint32_t *msi_id);
++int mv_get_host_mapped_mem_base(u64 *host_virt_addr, size_t *host_mem_size);
+ 
+ /* helper routines */
+ static inline struct fclt *facility_get(int handle)
+diff --git a/src/giu_custom_mgmt.c b/src/giu_custom_mgmt.c
+index df2be69..e252b85 100644
+--- a/src/giu_custom_mgmt.c
++++ b/src/giu_custom_mgmt.c
+@@ -5,6 +5,7 @@
+ #include "giu_nic.h"
+ #include "giu_nic_hw.h"
+ #include "mv_gnic_custom_mgmt.h"
++#include "giu_custom_mgmt.h"
+ 
+ static struct agnic_cb_msg_params cb_msg_params[MGMT_CMD_MAX_IDX];
+ 
+diff --git a/src/giu_nic.h b/src/giu_nic.h
+index 338afc5..f447ab0 100644
+--- a/src/giu_nic.h
++++ b/src/giu_nic.h
+@@ -540,4 +540,16 @@ void agnic_net_free_netdev(struct net_device *netdev);
+ int agnic_net_probe(struct device *dev, struct agnic_config_mem *nic_cfg);
+ int agnic_mgmt_notif_process(struct agnic_adapter *adapter, u16 cmd_code, void *msg, u16 len);
+ 
++u32 agnic_tx_desc_proto(int l3_offs, __be16 l3_proto, int ip_hdr_len, int l4_proto);
++void agnic_rx_csum(u32 flags, struct sk_buff *skb);
++int agnic_net_add_vlan(struct net_device *dev, __be16 proto, u16 vid);
++int agnic_net_kill_vlan(struct net_device *dev, __be16 proto, u16 vid);
++int agnic_set_port_rate_limit(struct net_device *dev, int enable, struct rate_limit_params *params);
++int agnic_set_queue_rate_limit(struct net_device *dev, int tc, int qid, int enable, struct rate_limit_params *params);
++int agnic_set_tx_maxrate(struct net_device *dev, int queue_index, u32 maxrate);
++void agnic_wd_work_handler(struct work_struct *work);
++int agnic_init_interrupt_scheme(struct agnic_adapter *adapter);
++void agnic_clear_interrupt_scheme(struct agnic_adapter *adapter);
++void agnic_net_remove(struct net_device *netdev);
++
+ #endif /* _ARMADA_GIU_NIC_H_ */
+diff --git a/src/giu_nic_ethtool.c b/src/giu_nic_ethtool.c
+index bf4fd99..b8b6c78 100644
+--- a/src/giu_nic_ethtool.c
++++ b/src/giu_nic_ethtool.c
+@@ -6,6 +6,7 @@
+ #include <linux/uaccess.h>
+ #include <linux/version.h>
+ #include "giu_nic.h"
++#include "giu_nic_ethtool.h"
+ 
+ 
+ #define AGNIC_STATS_LEN		ARRAY_SIZE(agnic_gstrings_stats)
+diff --git a/src/pcinet.h b/src/pcinet.h
+index 1c4d384..68dd28e 100644
+--- a/src/pcinet.h
++++ b/src/pcinet.h
+@@ -170,5 +170,11 @@ enum pcinet_flags {
+ 
+ int pcinet_init(struct device *dev, struct pci_net *pcinet, bool host_mode);
+ void pcinet_remove(struct net_device *netdev);
++int pcinet_alloc_single_queue(struct device *dev, struct pci_net_q *q_info, int size);
++int pcinet_free_single_queue(struct device *dev, struct pci_net_q *q_info);
++int pcinet_alloc_queues(struct device *dev, struct pci_net_prv *priv);
++int pcinet_free_queues(struct device *dev, struct pci_net_prv *prv);
++int pcinet_alloc_q_buffs(struct device *dev, struct pci_net_q *q_info);
++int pcinet_free_q_buffs(struct device *dev, struct pci_net_q *q_info);
+ 
+ #endif /* _PCINET_H_ */

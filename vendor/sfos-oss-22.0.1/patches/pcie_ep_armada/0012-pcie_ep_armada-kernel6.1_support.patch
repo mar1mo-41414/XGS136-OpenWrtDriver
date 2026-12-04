@@ -1,0 +1,67 @@
+diff --git a/src/giu_nic.c b/src/giu_nic.c
+index 644a6c8..e32673c 100644
+--- a/src/giu_nic.c
++++ b/src/giu_nic.c
+@@ -3577,7 +3577,11 @@ static int agnic_alloc_q_vector(struct agnic_adapter *adapter,
+ 		return -ENOMEM;
+ 
+ 	/* initialize NAPI */
++#if LINUX_VERSION_CODE >= KERNEL_VERSION(5,19,0)
++	netif_napi_add_weight(adapter->netdev, &q_vector->napi, agnic_napi_poll, 64);
++#else
+ 	netif_napi_add(adapter->netdev, &q_vector->napi, agnic_napi_poll, 64);
++#endif
+ 
+ #if LINUX_VERSION_CODE < KERNEL_VERSION(4,5,0)
+ 	napi_hash_add(&q_vector->napi);
+diff --git a/src/pcinet.c b/src/pcinet.c
+index 72d57b2..6d84e5a 100644
+--- a/src/pcinet.c
++++ b/src/pcinet.c
+@@ -1121,6 +1121,9 @@ int pcinet_init(struct device *dev, struct pci_net *pcinet, bool host)
+ 	char name[16] = {'\0'};
+ 	enum mv_target dbell_target;
+ 	int dbell_nr;
++#if LINUX_VERSION_CODE >= KERNEL_VERSION(5,18,0)
++	unsigned char	hw_addr[ETH_ALEN+2];
++#endif
+ 
+ 	/* Allocate a network device */
+ 	netdev = alloc_etherdev(sizeof(struct pci_net_prv));
+@@ -1145,11 +1148,19 @@ int pcinet_init(struct device *dev, struct pci_net *pcinet, bool host)
+ 	memset(priv, 0, sizeof(*priv));
+ 	priv->netdev = netdev;
+ 
+-	/* Set a static MAC address*/
+-	netdev->dev_addr[0] = 0;
+-	netdev->dev_addr[1] = 0;
+-	for (i = 2; i < ETH_ALEN; i++)
+-		netdev->dev_addr[i] = i | (host ? 0x10 : 0x0);
++#if LINUX_VERSION_CODE >= KERNEL_VERSION(5,18,0)
++    hw_addr[0] = 0;
++    hw_addr[1] = 0;
++    for (i = 2; i < ETH_ALEN; i++)
++        hw_addr[i] = i | (host ? 0x10 : 0x0);
++    eth_hw_addr_set(netdev, (u8 *)&hw_addr);
++#else
++    /* Set a static MAC address*/
++    netdev->dev_addr[0] = 0;
++    netdev->dev_addr[1] = 0;
++    for (i = 2; i < ETH_ALEN; i++)
++        netdev->dev_addr[i] = i | (host ? 0x10 : 0x0);
++#endif
+ 
+ 	priv->host = host;
+ 
+@@ -1183,7 +1194,11 @@ int pcinet_init(struct device *dev, struct pci_net *pcinet, bool host)
+ 	priv->timer_scheduled = false;
+ 	tasklet_init(&priv->tx_done_tasklet, pcinet_tx_tasklet_cb, (unsigned long)priv);
+ 
++#if LINUX_VERSION_CODE >= KERNEL_VERSION(5,19,0)
++	netif_napi_add(netdev, &priv->napi, pcinet_rx_poll);
++#else
+ 	netif_napi_add(netdev, &priv->napi, pcinet_rx_poll, NAPI_POLL_WEIGHT);
++#endif
+ 	features = NETIF_F_RXCSUM;
+ 	netdev->features = features;
+ 	netdev->hw_features = features;

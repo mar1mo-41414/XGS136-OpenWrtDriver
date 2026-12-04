@@ -1,0 +1,75 @@
+diff --git a/pport_dev.c b/pport_dev.c
+index 9cf4d17..3be6519 100644
+--- a/pport_dev.c
++++ b/pport_dev.c
+@@ -26,6 +26,17 @@
+ /* pport unsupported features */
+ #define PPORT_FEAT_DISABLE	(NETIF_F_LOOPBACK | NETIF_F_VLAN_FEATURES)
+ 
++#if LINUX_VERSION_CODE >= KERNEL_VERSION(6, 12, 0)
++
++/* pport enabled static features: pport is queueless sw_device. */
++#ifdef PPORT_XFRM
++#define PPORT_FEAT_ENABLE      (NETIF_F_HW_ESP)
++#else
++#define PPORT_FEAT_ENABLE	(0)
++#endif
++
++#else
++
+ /* pport enabled static features: pport is queueless sw_device. */
+ #ifdef PPORT_XFRM
+ #define PPORT_FEAT_ENABLE      (NETIF_F_LLTX | NETIF_F_HW_ESP)
+@@ -33,6 +44,9 @@
+ #define PPORT_FEAT_ENABLE	(NETIF_F_LLTX)
+ #endif
+ 
++#endif
++
++
+ #ifdef CONFIG_CUST_STATS
+ 
+ struct pport_cust_stats_cfg  cust_stat_cfg;
+@@ -1447,7 +1461,11 @@ static int pport_ethtool_get_module_eeprom(struct net_device *dev,
+ }
+ 
+ static int pport_ethtool_get_ts_info(struct net_device *dev,
++#if LINUX_VERSION_CODE >= KERNEL_VERSION(6, 11, 0)
++				    struct kernel_ethtool_ts_info *info)
++#else
+ 				    struct ethtool_ts_info *info)
++#endif
+ {
+ 	info->so_timestamping = SOF_TIMESTAMPING_RX_SOFTWARE |
+ 				SOF_TIMESTAMPING_SOFTWARE;
+@@ -2036,6 +2054,9 @@ void pport_setup(struct net_device *dev)
+ 	dev->priv_destructor	= pport_dev_free;
+ 	dev->min_mtu		= 0;
+ 	dev->max_mtu		= ETH_MAX_MTU;
++	#if LINUX_VERSION_CODE >= KERNEL_VERSION(6, 12, 0)
++	dev->lltx = true;
++	#endif
+ 
+ 	eth_zero_addr(dev->broadcast);
+ }
+diff --git a/pportproc.c b/pportproc.c
+index ace0e8e..10df02a 100644
+--- a/pportproc.c
++++ b/pportproc.c
+@@ -290,13 +290,13 @@ static int pportdev_seq_show(struct seq_file *seq, void *offset)
+ 		return 0;
+ 
+ 	stats = dev_get_stats(pportdev, &temp);
+-	#if LINUX_VERSION_CODE >= KERNEL_VERSION(5, 17, 0)
++	#if (LINUX_VERSION_CODE >= KERNEL_VERSION(6, 12, 0)) || (LINUX_VERSION_CODE < KERNEL_VERSION(5, 17, 0))
+ 	seq_printf(seq,
+-		   "%s  VID: %.4x	 dev->priv_flags: %llx\n",
++		   "%s  VID: %.4x	 dev->priv_flags: %x\n",
+ 		   pportdev->name, pport->pport_id, pportdev->priv_flags);
+ 	#else
+ 	seq_printf(seq,
+-		   "%s  VID: %.4x	 dev->priv_flags: %x\n",
++		   "%s  VID: %.4x	 dev->priv_flags: %llx\n",
+ 		   pportdev->name, pport->pport_id, pportdev->priv_flags);
+ 	#endif
+ 

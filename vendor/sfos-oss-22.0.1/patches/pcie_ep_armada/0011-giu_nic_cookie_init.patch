@@ -1,0 +1,43 @@
+diff --git a/src/giu_nic.c b/src/giu_nic.c
+index cd80bc4..19c4612 100644
+--- a/src/giu_nic.c
++++ b/src/giu_nic.c
+@@ -1643,6 +1643,7 @@ static int agnic_rx_handle_ring(struct agnic_q_vector *vector, struct agnic_ring
+ 
+ 		/* TODO: remove this validation once DMA reordering issue is cleaned */
+ 		if (((desc->buffer_addr & AGNIC_PA_DEVICE_WATERMARK) == AGNIC_PA_DEVICE_WATERMARK) ||
++		    (desc->cookie == 0) ||
+ 		    (desc->cookie == AGNIC_COOKIE_DEVICE_WATERMARK) ||
+ 		    (desc->cookie == AGNIC_COOKIE_DRIVER_WATERMARK)) {
+ 			agnic_debug(adapter, "Illegal descriptor (PA:%llx, cookie:%llx @%d)!!!!\n",
+@@ -2416,7 +2417,8 @@ static int agnic_free_mgmt_rings(struct agnic_adapter *adapter)
+ */
+ static int agnic_alloc_data_rings(struct agnic_adapter *adapter, enum agnic_ring_type type)
+ {
+-	int i, err = 0;
++	struct agnic_rx_desc *desc_list;
++	int i, j, err = 0;
+ 	int desc_size, num_rings, ring_len;
+ 	struct agnic_ring **ring_ptr;
+ 	bool alloc_cookies;
+@@ -2441,11 +2443,16 @@ static int agnic_alloc_data_rings(struct agnic_adapter *adapter, enum agnic_ring
+ 	for (i = 0; i < num_rings; i++) {
+ 		agnic_set_ring_defaults(adapter, ring_ptr[i], type);
+ 		err = agnic_alloc_ring_resources(ring_ptr[i], desc_size, ring_len, alloc_cookies);
+-		if (!err)
+-			continue;
++		if (err) {
++			agnic_err(probe, "Allocation for %s Queue %u failed\n", name, i);
++			goto err;
++		}
+ 
+-		agnic_err(probe, "Allocation for %s Queue %u failed\n", name, i);
+-		goto err;
++		if (type == agnic_rx_ring) {
++			desc_list = (struct agnic_rx_desc *)ring_ptr[i]->desc;
++			for (j = 0; j < ring_len; j++)
++				desc_list[j].cookie = AGNIC_COOKIE_DRIVER_WATERMARK;
++		}
+ 	}
+ 
+ 	return 0;

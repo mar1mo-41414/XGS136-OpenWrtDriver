@@ -1,0 +1,248 @@
+{
+  "aquantia-aqr": {
+    "branch": "staging/v22.0.Maint.040.Luzon",
+    "commit-url": "https://github.com/sophos-internal/aquantia-aqr/commit/e324684801027beddacc0b957563728478c30ed5",
+    "hash": "e324684801027beddacc0b957563728478c30ed5",
+    "remote-url": "git@github.com:sophos-internal/aquantia-aqr.git"
+  },
+  "arm-trusted-firmware": {
+    "branch": "atf-release-SDK10.22.03",
+    "commit-url": "https://github.com/sophos-internal/marvell-arm-trusted-firmware/commit/62660ce28085bae9cf5fba7c74494f30d37ab7e0",
+    "hash": "62660ce28085bae9cf5fba7c74494f30d37ab7e0",
+    "remote-url": "git@github.com:sophos-internal/marvell-arm-trusted-firmware.git"
+  },
+  "armada-firmware": {
+    "branch": "armada-firmware-10.1.0-release-SDK10.22.03",
+    "commit-url": "https://github.com/sophos-internal/marvell-armada-firmware/commit/4dbc3f261de1760089753c48a0dc1b090185c461",
+    "hash": "4dbc3f261de1760089753c48a0dc1b090185c461",
+    "remote-url": "git@github.com:sophos-internal/marvell-armada-firmware.git"
+  },
+  "buildroot": "10.22.03",
+  "cpss": {
+    "branch": "cpss-4.3-release-SDK10.22.03",
+    "commit-url": "https://github.com/sophos-internal/marvell-cpss/commit/720c021619fa446dbdb530ea701aec7de447c106",
+    "hash": "720c021619fa446dbdb530ea701aec7de447c106",
+    "remote-url": "git@github.com:sophos-internal/marvell-cpss.git"
+  },
+  "cpt-ucode": {
+    "branch": "cpt_ucode-release-SDK10.22.03",
+    "commit-url": "https://github.com/sophos-internal/marvell-cpt-ucode/commit/f8b90e973da1c41a6eb4075088239b09ce33e616",
+    "hash": "f8b90e973da1c41a6eb4075088239b09ce33e616",
+    "remote-url": "git@github.com:sophos-internal/marvell-cpt-ucode.git"
+  },
+  "custom_mod": {
+    "branch": "custom_mod-release-SDK10.22.03",
+    "commit-url": "https://github.com/sophos-internal/marvell-custom_mod/commit/1fb6f9884199795458fc7afc57fe7b2bdaa514b5",
+    "hash": "1fb6f9884199795458fc7afc57fe7b2bdaa514b5",
+    "remote-url": "git@github.com:sophos-internal/marvell-custom_mod.git"
+  },
+  "dpdk": {
+    "branch": "dpdk-release-SDK10.22.03",
+    "commit-url": "https://github.com/sophos-internal/marvell-dpdk/commit/d83a21b4107d7c36234b00620360bc3795abbadf",
+    "hash": "d83a21b4107d7c36234b00620360bc3795abbadf",
+    "remote-url": "git@github.com:sophos-internal/marvell-dpdk.git"
+  },
+  "dpdk_app": {
+    "branch": "dpdk_app-release-SDK10.22.03",
+    "commit-url": "https://github.com/sophos-internal/marvell-dpdk_app/commit/e05de480a46dd6d07eac8f14739b973c025e1b09",
+    "hash": "e05de480a46dd6d07eac8f14739b973c025e1b09",
+    "remote-url": "git@github.com:sophos-internal/marvell-dpdk_app.git"
+  },
+  "host-dpdk": {
+    "branch": "dpdk-release-SDK10.22.03",
+    "commit-url": "https://github.com/sophos-internal/marvell-dpdk/commit/d83a21b4107d7c36234b00620360bc3795abbadf+",
+    "hash": "d83a21b4107d7c36234b00620360bc3795abbadf+",
+    "remote-url": "git@github.com:sophos-internal/marvell-dpdk.git"
+  },
+  "ipxe": {
+    "branch": "ipxe-release-SDK10.22.03",
+    "commit-url": "https://github.com/sophos-internal/marvell-ipxe/commit/91c68b23b1cf5b38607358986d660c0fab0469a4",
+    "hash": "91c68b23b1cf5b38607358986d660c0fab0469a4",
+    "remote-url": "git@github.com:sophos-internal/marvell-ipxe.git"
+  },
+  "is_fw": {
+    "branch": "is_fw-release-SDK10.22.03",
+    "commit-url": "https://github.com/sophos-internal/marvell-is_fw/commit/fbc286fb51b6fb8df2487e2f5ce9f3973e2d90da",
+    "hash": "fbc286fb51b6fb8df2487e2f5ce9f3973e2d90da",
+    "remote-url": "git@github.com:sophos-internal/marvell-is_fw.git"
+  },
+  "kmod-xni": {
+    "branch": "staging/v22.0.Maint.040.Luzon",
+    "commit-url": "https://github.com/sophos-internal/kmod-xni/commit/9270d5278282e14b69717fb0bd593feb3d73fd4d",
+    "hash": "9270d5278282e14b69717fb0bd593feb3d73fd4d",
+    "remote-url": "git@github.com:sophos-internal/kmod-xni.git"
+  },
+  "kmods-xgs-gr-drivers": {
+    "branch": "staging/v22.0.Maint.040.Luzon",
+    "commit-url": "https://github.com/sophos-internal/kmods-xgs-gr-drivers/commit/2a5ae10ba4b6b3b4cf629f314d64dc1b43aa6535",
+    "hash": "2a5ae10ba4b6b3b4cf629f314d64dc1b43aa6535",
+    "remote-url": "git@github.com:sophos-internal/kmods-xgs-gr-drivers.git"
+  },
+  "lattice-vmembedded": {
+    "branch": "staging/v22.0.Maint.040.Luzon",
+    "commit-url": "https://github.com/sophos-internal/lattice-vmembedded/commit/c4e2f4dbdf95363626cc509d21d90e3fe13f1ef6",
+    "hash": "c4e2f4dbdf95363626cc509d21d90e3fe13f1ef6",
+    "remote-url": "git@github.com:sophos-internal/lattice-vmembedded.git"
+  },
+  "libtmc": {
+    "branch": "libtmc-release-SDK10.22.03",
+    "commit-url": "https://github.com/sophos-internal/marvell-libtmc/commit/bab2502c2e6f91d2565d87ab777290bbeb6a4611",
+    "hash": "bab2502c2e6f91d2565d87ab777290bbeb6a4611",
+    "remote-url": "git@github.com:sophos-internal/marvell-libtmc.git"
+  },
+  "linux": "10.22.03",
+  "marvell-base-sdk-sources": "10.22.03",
+  "marvell-bdk": {
+    "branch": "bdk-release-SDK10.22.03",
+    "commit-url": "https://github.com/sophos-internal/marvell-bdk/commit/09051256d118ed4f8846696ed77d0915bb9fc838",
+    "hash": "09051256d118ed4f8846696ed77d0915bb9fc838",
+    "remote-url": "git@github.com:sophos-internal/marvell-bdk.git"
+  },
+  "microchip-usb-spi-flash": {
+    "branch": "staging/v22.0.Maint.040.Luzon",
+    "commit-url": "https://github.com/sophos-internal/microchip-usb-spi-flash/commit/5909ac9038b9cb8e24519c7e2ec75c5cea840840",
+    "hash": "5909ac9038b9cb8e24519c7e2ec75c5cea840840",
+    "remote-url": "git@github.com:sophos-internal/microchip-usb-spi-flash.git"
+  },
+  "mrvl-host-utils": {
+    "branch": "mrvl-host-utils-release-SDK10.22.03",
+    "commit-url": "https://github.com/sophos-internal/marvell-mrvl-host-utils/commit/9b5318085ab96fb378a37cca679f4ad0ed0f39d4",
+    "hash": "9b5318085ab96fb378a37cca679f4ad0ed0f39d4",
+    "remote-url": "git@github.com:sophos-internal/marvell-mrvl-host-utils.git"
+  },
+  "musdk": {
+    "branch": "musdk-release-SDK10.22.03",
+    "commit-url": "https://github.com/sophos-internal/marvell-musdk/commit/1de1d3245dd947b5d0585352919be9a41bcc898f",
+    "hash": "1de1d3245dd947b5d0585352919be9a41bcc898f",
+    "remote-url": "git@github.com:sophos-internal/marvell-musdk.git"
+  },
+  "mux_lag": {
+    "branch": "mux_lag-release-SDK10.22.03",
+    "commit-url": "https://github.com/sophos-internal/marvell-mux_lag/commit/36505db61be6e770384ca56974adeb48da2d112e",
+    "hash": "36505db61be6e770384ca56974adeb48da2d112e",
+    "remote-url": "git@github.com:sophos-internal/marvell-mux_lag.git"
+  },
+  "mv-ddr": {
+    "branch": "mv_ddr-release-SDK10.22.03",
+    "commit-url": "https://github.com/sophos-internal/marvell-mv-ddr/commit/b1a04c052c698ae198368cd42956eec99c946a1a",
+    "hash": "b1a04c052c698ae198368cd42956eec99c946a1a",
+    "remote-url": "git@github.com:sophos-internal/marvell-mv-ddr.git"
+  },
+  "mvl3610_flash_tool": {
+    "branch": "staging/v22.0.Maint.040.Luzon",
+    "commit-url": "https://github.com/sophos-internal/mvl3610_flash_tool/commit/5b17dd29148b2cf47fcb5ec86f71048099aec2b7",
+    "hash": "5b17dd29148b2cf47fcb5ec86f71048099aec2b7",
+    "remote-url": "git@github.com:sophos-internal/mvl3610_flash_tool.git"
+  },
+  "mvmdio_uio": {
+    "branch": "mvmdio_uio-release-SDK10.22.03",
+    "commit-url": "https://github.com/sophos-internal/marvell-mvmdio_uio/commit/b40f60a5d135d917ee906df61085a3d5fc99dc70",
+    "hash": "b40f60a5d135d917ee906df61085a3d5fc99dc70",
+    "remote-url": "git@github.com:sophos-internal/marvell-mvmdio_uio.git"
+  },
+  "netagent": {
+    "branch": "netagent-release-SDK10.22.03",
+    "commit-url": "https://github.com/sophos-internal/marvell-netagent/commit/5d956a5bc2683f1e750418d1e1066edaef794cb1",
+    "hash": "5d956a5bc2683f1e750418d1e1066edaef794cb1",
+    "remote-url": "git@github.com:sophos-internal/marvell-netagent.git"
+  },
+  "network_agent_db": {
+    "branch": "network_agent_db-release-SDK10.22.03",
+    "commit-url": "https://github.com/sophos-internal/marvell-network_agent_db/commit/eb374126f51a4f88ac026a765e5e0b4d33ecc2d6",
+    "hash": "eb374126f51a4f88ac026a765e5e0b4d33ecc2d6",
+    "remote-url": "git@github.com:sophos-internal/marvell-network_agent_db.git"
+  },
+  "pcie_ep_armada": {
+    "branch": "pcie_ep_armada-release-SDK10.22.03",
+    "commit-url": "https://github.com/sophos-internal/marvell-pcie_ep_armada/commit/6233f40e5b8ef041ccf81f5046be3e77d75f8299",
+    "hash": "6233f40e5b8ef041ccf81f5046be3e77d75f8299",
+    "remote-url": "git@github.com:sophos-internal/marvell-pcie_ep_armada.git"
+  },
+  "pcie_ep_octeontx": {
+    "branch": "pcie_ep_octeontx-release-SDK10.22.03",
+    "commit-url": "https://github.com/sophos-internal/marvell-pcie_ep_octeontx/commit/c5bf95b85650575727e0a81f4afbccb5eacdb63c",
+    "hash": "c5bf95b85650575727e0a81f4afbccb5eacdb63c",
+    "remote-url": "git@github.com:sophos-internal/marvell-pcie_ep_octeontx.git"
+  },
+  "pport": {
+    "branch": "pport-release-SDK10.22.03",
+    "commit-url": "https://github.com/sophos-internal/marvell-pport/commit/adc081d3cf2a6ed30d037825439294fb7ff73db2",
+    "hash": "adc081d3cf2a6ed30d037825439294fb7ff73db2",
+    "remote-url": "git@github.com:sophos-internal/marvell-pport.git"
+  },
+  "rpc_handler": {
+    "branch": "rpc_handler-release-SDK10.22.03",
+    "commit-url": "https://github.com/sophos-internal/marvell-rpc_handler/commit/01bce082a3d88f95be16ab62d246cae7f5cc7252",
+    "hash": "01bce082a3d88f95be16ab62d246cae7f5cc7252",
+    "remote-url": "git@github.com:sophos-internal/marvell-rpc_handler.git"
+  },
+  "rpc_provider": {
+    "branch": "rpc_provider-release-SDK10.22.03",
+    "commit-url": "https://github.com/sophos-internal/marvell-rpc_provider/commit/b4c1447c74459939c3ee9d60930a452ff2ecd078",
+    "hash": "b4c1447c74459939c3ee9d60930a452ff2ecd078",
+    "remote-url": "git@github.com:sophos-internal/marvell-rpc_provider.git"
+  },
+  "sdk-base": {
+    "branch": "sdk-base-release-SDK10.22.03",
+    "commit-url": "https://github.com/sophos-internal/marvell-sdk-base/commit/e3e83ae7b107b33b18c2866cd7ccf8d3d9241996+",
+    "hash": "e3e83ae7b107b33b18c2866cd7ccf8d3d9241996+",
+    "remote-url": "git@github.com:sophos-internal/marvell-sdk-base.git"
+  },
+  "sdk-ext-pcie-ep": {
+    "branch": "sdk-ext-pcie-ep-release-SDK10.22.03",
+    "commit-url": "https://github.com/sophos-internal/marvell-sdk-ext-pcie-ep/commit/d133e9c8125c15b01c3f595d4cd395d5286f002b+",
+    "hash": "d133e9c8125c15b01c3f595d4cd395d5286f002b+",
+    "remote-url": "git@github.com:sophos-internal/marvell-sdk-ext-pcie-ep.git"
+  },
+  "sdk-ext-port-extender": {
+    "branch": "sdk-ext-port-extender-release-SDK10.22.03",
+    "commit-url": "https://github.com/sophos-internal/marvell-sdk-ext-port-extender/commit/191ddc821bfa98cefaa8be15bb8d1a5a26a9f3f5+",
+    "hash": "191ddc821bfa98cefaa8be15bb8d1a5a26a9f3f5+",
+    "remote-url": "git@github.com:sophos-internal/marvell-sdk-ext-port-extender.git"
+  },
+  "sdk-ext-sophos": {
+    "branch": "staging/v22.0.Maint.040.Luzon",
+    "commit-url": "https://github.com/sophos-internal/marvell-sdk-ext-sophos/commit/7dfa1f060aeda1346c0b69ecc53b2516427e22c3",
+    "hash": "7dfa1f060aeda1346c0b69ecc53b2516427e22c3",
+    "remote-url": "git@github.com:sophos-internal/marvell-sdk-ext-sophos.git"
+  },
+  "sdk-ext-switches": {
+    "branch": "sdk-ext-switches-release-SDK10.22.03",
+    "commit-url": "https://github.com/sophos-internal/marvell-sdk-ext-switches/commit/e2b006dcf81605da5317534847b7d21f7a7e76ae",
+    "hash": "e2b006dcf81605da5317534847b7d21f7a7e76ae",
+    "remote-url": "git@github.com:sophos-internal/marvell-sdk-ext-switches.git"
+  },
+  "toolchain": "265.0",
+  "toolchain-uncompressed": "265.0",
+  "txcsr": {
+    "branch": "txcsr-release-SDK10.22.03",
+    "commit-url": "https://github.com/sophos-internal/marvell-txcsr/commit/7673790b46bd77a9ee87f9bd4366379c949a78d8",
+    "hash": "7673790b46bd77a9ee87f9bd4366379c949a78d8",
+    "remote-url": "git@github.com:sophos-internal/marvell-txcsr.git"
+  },
+  "uboot": {
+    "branch": "u-boot-release-SDK10.22.03",
+    "commit-url": "https://github.com/sophos-internal/marvell-uboot/commit/2eb0da6d363da4e2b099946c4742ff249640dba6",
+    "hash": "2eb0da6d363da4e2b099946c4742ff249640dba6",
+    "remote-url": "git@github.com:sophos-internal/marvell-uboot.git"
+  },
+  "umsd": {
+    "branch": "umsd-3.0.5-release-SDK10.22.03",
+    "commit-url": "https://github.com/sophos-internal/marvell-umsd/commit/06c021a993057b251f841bd47e9a305fc5b10553",
+    "hash": "06c021a993057b251f841bd47e9a305fc5b10553",
+    "remote-url": "git@github.com:sophos-internal/marvell-umsd.git"
+  },
+  "upport": {
+    "branch": "staging/v22.0.Maint.040.Luzon",
+    "commit-url": "https://github.com/sophos-internal/upport/commit/b87cd484f451420524a33015e3511f3ef87fdb20",
+    "hash": "b87cd484f451420524a33015e3511f3ef87fdb20",
+    "remote-url": "git@github.com:sophos-internal/upport.git"
+  },
+  "version": "gpl-package-2026.0213-1238-56-v22.0.Maint.040.Luzon",
+  "xgs-bsp": {
+    "branch": "staging/v22.0.Maint.040.Luzon",
+    "commit-url": "https://github.com/sophos-internal/xgs-bsp/commit/b84c4362411f879e343ad50d59650fde366757a1",
+    "hash": "b84c4362411f879e343ad50d59650fde366757a1",
+    "remote-url": "git@github.com:sophos-internal/xgs-bsp.git"
+  }
+}

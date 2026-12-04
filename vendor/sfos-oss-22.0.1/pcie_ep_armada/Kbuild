@@ -1,0 +1,48 @@
+# SPDX-License-Identifier: GPL-2.0-only
+# Copyright (c) (2020) Marvell.
+
+ccflags-y += -I$(MODULE_TOPDIR)/include
+
+ifeq ($(MV_PCIE_EP_HOST),m)
+    # if pport dir defined set pport dir and enable pport
+    ifneq ($(PPORT_INC_DIR),)
+	ccflags-y += -I$(PPORT_INC_DIR)
+	ccflags-y += -DCONFIG_PPORT
+    endif
+endif
+
+ifeq ($(MV_PCIE_EP_TARGET),m)
+    ccflags-y += -DCONFIG_MV_FACILITY_DMA_API
+endif
+
+# Declare modules
+obj-${MV_PCIE_EP_HOST}   += mv_armada_drv.o
+obj-${MV_PCIE_EP_HOST}   += mv_pcinet_drv.o
+obj-${MV_PCIE_EP_HOST}   += mv_giu_drv.o
+obj-${MV_PCIE_EP_TARGET} += mv_armada_ep.o
+obj-${MV_PCIE_EP_TARGET} += mv_pcinet_trgt.o
+obj-${MV_PCIE_EP_TARGET} += mv_facility_trgt_dma.o
+
+# host mv_armada_drv sources
+mv_armada_drv-objs := src/armada_pci.o \
+		src/facility_host.o
+
+mv_pcinet_drv-objs := src/pcinet.o \
+		src/pcinet_host.o
+
+mv_giu_drv-objs := src/giu_nic.o \
+		src/giu_nic_ethtool.o \
+		src/giu_nic_mgmt.o \
+		src/giu_custom_mgmt.o
+
+# target Facility dma driver
+mv_facility_trgt_dma-objs := src/facility_dma_copy.o
+
+# target pcinet driver
+mv_pcinet_trgt-objs := src/pcinet.o \
+		src/pcinet_target.o
+
+# target Armada PCI-EP driver
+mv_armada_ep-objs := src/armada_ep.o \
+		src/facility_target.o
+

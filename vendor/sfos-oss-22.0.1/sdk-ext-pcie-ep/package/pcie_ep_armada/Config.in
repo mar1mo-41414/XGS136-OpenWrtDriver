@@ -1,0 +1,37 @@
+config BR2_PACKAGE_PCIE_EP_ARMADA
+	bool "pcie_ep_armada"
+	depends on BR2_LINUX_KERNEL
+	help
+	  Pcie mgmt net driver for armada target
+
+if BR2_PACKAGE_PCIE_EP_ARMADA
+choice
+	prompt "PCIe Endpoint Version"
+	help
+	  Select the specific PCIe Endpoint version you want to use
+
+config BR2_PACKAGE_PCIE_EP_ARMADA_LATEST_VERSION
+	bool "rel-pcie_ep_armada"
+
+config BR2_PACKAGE_PCIE_EP_ARMADA_CUSTOM_GIT
+	bool "Custom Git repository"
+
+endchoice
+
+if BR2_PACKAGE_PCIE_EP_ARMADA_CUSTOM_GIT
+config BR2_PACKAGE_PCIE_EP_ARMADA_CUSTOM_REPO_URL
+	string "Custom repository URL"
+
+config BR2_PACKAGE_PCIE_EP_ARMADA_CUSTOM_REPO_VERSION
+	string "Custom repository version"
+	help
+	  Revision to use in the typical format used by Git
+	  e.g. a SHA1 id or a tag.
+endif
+
+config BR2_PACKAGE_PCIE_EP_ARMADA_VERSION
+	string
+	default BR2_MARVELL_RELEASE_ID if BR2_PACKAGE_PCIE_EP_ARMADA_LATEST_VERSION
+	default BR2_PACKAGE_PCIE_EP_ARMADA_CUSTOM_REPO_VERSION if BR2_PACKAGE_PCIE_EP_ARMADA_CUSTOM_GIT
+
+endif # BR2_PACKAGE_PCIE_EP_ARMADA

@@ -1,0 +1,43 @@
+config BR2_PACKAGE_HOST_RPC_PROVIDER
+	bool "rpc_provider"
+	help
+	  RPC Provider example code for host to benchmark RPC communication.
+
+if BR2_PACKAGE_HOST_RPC_PROVIDER
+choice
+	prompt "RPC Provider Version"
+	help
+	  Select the specific RPC Provider version you want to use
+
+config BR2_PACKAGE_HOST_RPC_PROVIDER_LATEST_VERSION
+	bool "rel-rpc_provider"
+
+config BR2_PACKAGE_HOST_RPC_PROVIDER_CUSTOM_GIT
+	bool "Custom Git repository"
+
+config BR2_PACKAGE_HOST_RPC_PROVIDER_CUSTOM_TARBALL
+	bool "Custom tarball specified in defconfig"
+
+endchoice
+
+if BR2_PACKAGE_HOST_RPC_PROVIDER_CUSTOM_GIT
+config BR2_PACKAGE_HOST_RPC_PROVIDER_CUSTOM_REPO_URL
+	string "Custom repository URL"
+
+config BR2_PACKAGE_HOST_RPC_PROVIDER_CUSTOM_REPO_VERSION
+	string "Custom repository version"
+	help
+	  Revision to use in the typical format used by Git
+	  e.g. a SHA1 id or a tag.
+endif
+
+config BR2_PACKAGE_HOST_RPC_PROVIDER_CUSTOM_TARBALL_LOCATION
+	string "file://path/sources-rpc_provider-<$BR2_MARVELL_RELEASE_ID>.tar.bz2"
+	depends on BR2_PACKAGE_HOST_RPC_PROVIDER_CUSTOM_TARBALL
+
+config BR2_PACKAGE_HOST_RPC_PROVIDER_VERSION
+	string
+	default BR2_MARVELL_RELEASE_ID if BR2_PACKAGE_HOST_RPC_PROVIDER_LATEST_VERSION
+	default BR2_PACKAGE_HOST_RPC_PROVIDER_CUSTOM_REPO_VERSION if BR2_PACKAGE_HOST_RPC_PROVIDER_CUSTOM_GIT
+
+endif # BR2_PACKAGE_HOST_RPC_PROVIDER

@@ -1,0 +1,26 @@
+From 66823b77752ed80efcde2c6fdf566488bd53c20d Mon Sep 17 00:00:00 2001
+From: Stefan Chulski <stefanc@marvell.com>
+Date: Tue, 17 May 2022 10:23:37 +0300
+Subject: [PATCH] pcie-ep: Remove warning for not IP packets
+
+Change-Id: I4a786a4f3284afa986e7b6bdf37585b71e5f01bf
+Signed-off-by: Stefan Chulski <stefanc@marvell.com>
+---
+ src/giu_nic.c | 1 -
+ 1 file changed, 1 deletion(-)
+
+diff --git a/src/giu_nic.c b/src/giu_nic.c
+index 6c30ab4..fd2393c 100644
+--- a/src/giu_nic.c
++++ b/src/giu_nic.c
+@@ -411,7 +411,6 @@ static u32 agnic_skb_tx_parsing_info(struct sk_buff *skb, struct agnic_tx_desc *
+ 
+ 	/* If skb->network_header was not set, treat packet as non-ip & disregard all offsets. */
+ 	if (l3_offset < ETH_HLEN) {
+- 		netdev_warn(skb->dev, "Illegal skb_network_offset:%d, not handling as ip_packet\n", l3_offset);
+ 		/* l4_proto = 0, ip_hdr_len = 0 */
+ 		l3_proto  = 0;
+ 		l3_offset  = 0;
+-- 
+1.9.1
+

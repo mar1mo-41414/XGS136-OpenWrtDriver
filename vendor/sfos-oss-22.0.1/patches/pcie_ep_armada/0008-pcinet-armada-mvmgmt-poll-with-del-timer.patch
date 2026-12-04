@@ -1,0 +1,30 @@
+From 92448440e81e3ec73c7cbd4815e26d8b5dbd52e9 Mon Sep 17 00:00:00 2001
+From: Yan Markman <ymarkman@marvell.com>
+Date: Thu, 30 Jun 2022 08:11:07 -0700
+Subject: [PATCH 06/10] pcinet: armada mvmgmt poll with del-timer
+
+Signed-off-by: Yan Markman <ymarkman@marvell.com>
+Change-Id: Ib8be444301d5f67d0b85efe3728d7364dc03087d
+Reviewed-on: https://sj1git1.cavium.com/c/IP/SW/pcie_ep/pcie_ep_armada/+/80819
+Tested-by: sa_ip-sw-jenkins <sa_ip-sw-jenkins@marvell.com>
+Reviewed-by: Stefan Chulski <stefanc@marvell.com>
+---
+ src/pcinet.c | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/src/pcinet.c b/src/pcinet.c
+index e85ce9c..72d57b2 100644
+--- a/src/pcinet.c
++++ b/src/pcinet.c
+@@ -465,6 +465,8 @@ static int pcinet_rx_poll(struct napi_struct *napi, int budget)
+ 		napi_complete(napi);
+ 
+ 		if (priv->polling) {
++			/* mod_timer() seems correct but stuck here */
++			del_timer(&priv->rx_poll_timer);
+ 			priv->rx_poll_timer.expires = jiffies + (HZ / 100);
+ 			add_timer(&priv->rx_poll_timer);
+ 		} else {
+-- 
+2.25.1
+
